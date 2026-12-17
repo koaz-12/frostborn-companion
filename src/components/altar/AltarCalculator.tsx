@@ -224,9 +224,16 @@ export const AltarCalculator: React.FC = () => {
                       <span className="text-[10px] text-nordic-muted block truncate mb-1.5">
                         {lvl.perks[0] || 'Desbloqueo de talentos'}
                       </span>
-                      <div className="pt-1.5 border-t border-nordic-border/50 text-[10px] font-mono text-nordic-gold flex items-center justify-between">
-                        <span>⛏️ {picosNeeded} Picos</span>
-                        <span className="text-nordic-muted">o 🗡️ {espadasNeeded} Espadas</span>
+                      <div className="pt-1.5 border-t border-nordic-border/50 text-[10px] font-mono text-nordic-gold flex items-center justify-between gap-1">
+                        <span className="flex items-center gap-1">
+                          <ItemIcon id="strong_pickaxe" fallbackEmoji="⛏️" size="sm" />
+                          <span>{picosNeeded} Picos</span>
+                        </span>
+                        <span className="text-nordic-muted flex items-center gap-1">
+                          <span>o</span>
+                          <ItemIcon id="green_sword" fallbackEmoji="🗡️" size="sm" />
+                          <span>{espadasNeeded} Espadas</span>
+                        </span>
                       </div>
                     </button>
                   );

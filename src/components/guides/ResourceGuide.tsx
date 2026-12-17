@@ -922,8 +922,13 @@ export const ResourceGuide: React.FC = () => {
                           {/* Header del ítem crafteable */}
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5">
-                              <span className="text-xl p-1.5 rounded-lg bg-nordic-card border border-nordic-border flex items-center justify-center min-w-[36px] min-h-[36px]">
-                                {item.icon || '⚔️'}
+                              <span className="p-1.5 rounded-lg bg-nordic-card border border-nordic-border flex items-center justify-center min-w-[44px] min-h-[44px]">
+                                <ItemIcon
+                                  id={item.id}
+                                  fallbackEmoji={item.icon || '⚔️'}
+                                  name={item.name}
+                                  size="md"
+                                />
                               </span>
                               <div>
                                 <div className="flex flex-wrap items-center gap-1.5">

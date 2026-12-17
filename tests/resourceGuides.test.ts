@@ -50,4 +50,13 @@ describe('Resource Utility Guide Catalog', () => {
     expect(ropeRecipes).toBeGreaterThanOrEqual(10);
     expect(chainRecipes).toBeGreaterThanOrEqual(5);
   });
+
+  it('has an offline PNG sprite for every weapon, armor, and tool in items.json', () => {
+    const itemsDir = path.resolve(process.cwd(), 'public/items');
+    const items = itemsDataRaw.items as ItemDonation[];
+    const missingGearSprites = items
+      .filter((item) => !fs.existsSync(path.join(itemsDir, `${item.id}.png`)))
+      .map((item) => item.id);
+    expect(missingGearSprites).toEqual([]);
+  });
 });
