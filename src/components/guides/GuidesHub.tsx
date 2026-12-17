@@ -16,12 +16,13 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { ItemIcon } from '../common/ItemIcon';
+import { ResourceGuide } from './ResourceGuide';
 
 const guidesData = guidesDataRaw.guides as GuideSection[];
 const classesData = classesDataRaw.classes as ClassData[];
 
 export const GuidesHub: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState<'sanctum' | 'tombs' | 'events' | 'classes' | 'pvp' | 'district'>('sanctum');
+  const [activeCategory, setActiveCategory] = useState<'resources' | 'sanctum' | 'tombs' | 'events' | 'classes' | 'pvp' | 'district'>('resources');
   const [selectedSubclass, setSelectedSubclass] = useState<SubclassData | null>(null);
   const [expandedGuideId, setExpandedGuideId] = useState<string>('sanctum-normal');
 
@@ -102,7 +103,7 @@ export const GuidesHub: React.FC = () => {
               </h1>
             </div>
             <p className="text-sm text-nordic-muted max-w-2xl">
-              Tácticas del Sanctum de Odín, mecánicas de las 20 tumbas, builds de clases, contraclases de PvP y defensa en asedios.
+              Enciclopedia completa de utilidades de recursos, tácticas del Sanctum de Odín, mecánicas de las 20 tumbas, builds de clases, PvP y defensa en asedios.
             </p>
           </div>
 
@@ -117,6 +118,18 @@ export const GuidesHub: React.FC = () => {
 
       {/* Category Tabs */}
       <div className="flex overflow-x-auto gap-2 p-1.5 bg-nordic-surface rounded-2xl border border-nordic-border scrollbar-none">
+        <button
+          onClick={() => setActiveCategory('resources')}
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
+            activeCategory === 'resources'
+              ? 'bg-nordic-gold text-black font-bold shadow-md'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+          }`}
+        >
+          <ItemIcon id="rope" fallbackEmoji="🪢" name="Guía de Recursos" size="sm" />
+          <span>Guía de Recursos</span>
+        </button>
+
         <button
           onClick={() => setActiveCategory('sanctum')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
@@ -194,9 +207,14 @@ export const GuidesHub: React.FC = () => {
       </div>
 
       {/* ========================================================= */}
+      {/* VISTA DE ENCICLOPEDIA DE RECURSOS Y UTILIDADES             */}
+      {/* ========================================================= */}
+      {activeCategory === 'resources' && <ResourceGuide />}
+
+      {/* ========================================================= */}
       {/* VISTA DE GUÍAS DE MAZMORRAS / EVENTOS / PVP                */}
       {/* ========================================================= */}
-      {activeCategory !== 'classes' && (
+      {activeCategory !== 'classes' && activeCategory !== 'resources' && (
         <div className="space-y-4">
           {filteredGuides.map((guide) => {
             const isExpanded = expandedGuideId === guide.id;

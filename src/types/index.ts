@@ -100,3 +100,37 @@ export interface MaterialMeta {
   source?: string;
 }
 
+export type ResourcePriority = 'keep_always' | 'high_value' | 'craft_on_demand' | 'common_farm';
+
+export type ResourceGuideCategory =
+  | 'wood'
+  | 'stone'
+  | 'metal'
+  | 'cloth'
+  | 'rare'
+  | 'consumable'
+  | 'dungeon'
+  | 'special';
+
+export type ResourceUseTag = 'craft' | 'base' | 'district' | 'raid' | 'alchemy' | 'dungeon' | 'trade';
+
+export interface ResourceUseItem {
+  title: string;
+  detail: string;
+  tag: ResourceUseTag;
+}
+
+export interface ResourceGuideEntry {
+  id: string;
+  name: string;
+  nameEn?: string;
+  category: ResourceGuideCategory;
+  icon: string;
+  priority: ResourcePriority;
+  summary: string;
+  howToGet: string[];
+  uses: ResourceUseItem[];
+  proTip: string;
+  isExtra?: boolean;
+}
+

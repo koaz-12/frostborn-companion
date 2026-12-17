@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Image
 } from 'lucide-react';
-import { KNOWN_MATERIALS } from '../../constants/materials';
+import { RESOURCE_GUIDES } from '../../data/resourceGuides';
 import { ItemIcon } from '../common/ItemIcon';
 
 export const ToolsView: React.FC = () => {
@@ -216,7 +216,7 @@ export const ToolsView: React.FC = () => {
                   Almacén Offline & Sprites de Recursos
                 </h3>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-500/40 font-bold">
-                  {Object.values(KNOWN_MATERIALS).length} / {Object.values(KNOWN_MATERIALS).length} Guardados
+                  {RESOURCE_GUIDES.length} / {RESOURCE_GUIDES.length} Guardados
                 </span>
               </div>
               <p className="text-xs text-nordic-muted">
@@ -237,7 +237,7 @@ export const ToolsView: React.FC = () => {
         {showGallery && (
           <div className="pt-3 border-t border-nordic-border/60">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 max-h-96 overflow-y-auto pr-1">
-              {Object.values(KNOWN_MATERIALS).map(mat => (
+              {RESOURCE_GUIDES.map(mat => (
                 <div
                   key={mat.id}
                   className="bg-nordic-card/60 border border-nordic-border rounded-xl p-2.5 flex flex-col items-center text-center gap-1.5 hover:border-nordic-gold/50 transition-colors"
@@ -251,9 +251,9 @@ export const ToolsView: React.FC = () => {
                   <div className="font-semibold text-[11px] text-nordic-text truncate w-full" title={mat.name}>
                     {mat.name}
                   </div>
-                  {mat.source && (
-                    <span className="text-[9px] text-nordic-muted truncate w-full" title={mat.source}>
-                      {mat.source}
+                  {mat.howToGet[0] && (
+                    <span className="text-[9px] text-nordic-muted truncate w-full" title={mat.howToGet[0]}>
+                      {mat.howToGet[0]}
                     </span>
                   )}
                 </div>
