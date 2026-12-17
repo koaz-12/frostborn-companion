@@ -452,23 +452,6 @@
       "icon": "🧥"
     },
     {
-      "id": "bronze_sword",
-      "name": "Espada de Bronce Pesada",
-      "nameEn": "Heavy Bronze Sword",
-      "type": "weapon",
-      "rarity": "rare",
-      "masteryPoints": 60,
-      "maxDurability": 180,
-      "craftRecipe": {
-        "bronze_ingot": 6,
-        "strong_wood": 3,
-        "leather_strips": 4
-      },
-      "efficiencyRating": "medium",
-      "notes": "Buenos puntos azules pero el bronce es costoso. Dona cuando te sobre bronce.",
-      "icon": "⚔️"
-    },
-    {
       "id": "iron_spear",
       "name": "Lanza de Hierro Nórdica",
       "nameEn": "Iron Spear",

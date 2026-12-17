@@ -16,7 +16,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
     { id: 'altar', label: 'Altar de Odín', spriteId: 'mastery_points', fallback: '⚔️' },
     { id: 'family', label: 'Familia', spriteId: 'strong_shield_sword', fallback: '🏰' },
     { id: 'guides', label: 'Guías & Recursos', spriteId: 'rune_of_power', fallback: '📖' },
-    { id: 'tools', label: 'Utilidades', spriteId: 'gears', fallback: '⚙️' }
+    { id: 'tools', label: 'Utilidades', spriteId: 'pliers', fallback: '⚙️' }
   ];
 
   return (
@@ -102,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
 
             <div
               className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/45 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold"
-              title="Todos los datos y 142 sprites funcionan 100% sin conexión"
+              title="Todos los datos y 137 sprites funcionan 100% sin conexión"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <WifiOff className="w-3 h-3 text-emerald-400" />

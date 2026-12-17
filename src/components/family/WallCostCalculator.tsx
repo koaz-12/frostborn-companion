@@ -17,58 +17,53 @@ interface WallTierDef {
 const WALL_TIERS: WallTierDef[] = [
   {
     tier: 1,
-    name: 'Pared de Pino / Madera',
-    durability: '150 HP',
+    name: 'Pared de Pino (T1)',
+    durability: 'T1 • Básica',
     icon: '🪵',
     color: 'text-amber-300',
     borderColor: 'border-amber-900/40',
     bgGrad: 'from-amber-950/20 to-nordic-card',
     costs: {
-      pine_log: 20,
-      rope: 5
+      pine_log: 1
     }
   },
   {
     tier: 2,
-    name: 'Pared de Piedra Caliza',
-    durability: '500 HP',
+    name: 'Madera Reforzada (T2)',
+    durability: 'T2 • Reforzada',
+    icon: '🪓',
+    color: 'text-orange-300',
+    borderColor: 'border-orange-900/40',
+    bgGrad: 'from-orange-950/25 to-nordic-card',
+    costs: {
+      limestone: 10,
+      planks: 20
+    }
+  },
+  {
+    tier: 3,
+    name: 'Pared de Piedra (T3)',
+    durability: 'T3 • Mazo',
     icon: '🧱',
     color: 'text-stone-300',
     borderColor: 'border-stone-700/40',
     bgGrad: 'from-stone-900/40 to-nordic-card',
     costs: {
       stone_blocks: 20,
-      planks: 10,
-      nails: 10
-    }
-  },
-  {
-    tier: 3,
-    name: 'Pared de Hierro Reforzado',
-    durability: '1,500 HP',
-    icon: '⛓️',
-    color: 'text-blue-300',
-    borderColor: 'border-blue-900/40',
-    bgGrad: 'from-blue-950/30 to-nordic-card',
-    costs: {
-      iron_plate: 10,
-      forged_fasteners: 10,
-      stone_blocks: 30
+      maple_plank: 10
     }
   },
   {
     tier: 4,
-    name: 'Pared de Acero Blindado',
-    durability: '4,000 HP',
+    name: 'Pared de Hierro (T4)',
+    durability: 'T4 • 1 Bomba',
     icon: '🛡️',
     color: 'text-purple-300',
     borderColor: 'border-purple-900/40',
     bgGrad: 'from-purple-950/30 to-nordic-card',
     costs: {
-      steel_plate: 10,
-      gears: 10,
-      varnish: 5,
-      forged_fasteners: 10
+      steel_plate: 20,
+      tin_plate: 15
     }
   }
 ];

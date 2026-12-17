@@ -77,7 +77,7 @@ export const ToolsView: React.FC = () => {
         <div className="absolute -right-12 -top-12 w-72 h-72 bg-nordic-gold/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
-            <ItemSlot id="gears" fallbackEmoji="⚙️" name="Utilidades" size="lg" tone="gold" />
+            <ItemSlot id="pliers" fallbackEmoji="⚙️" name="Utilidades" size="lg" tone="gold" />
             <div>
               <h1 className="text-xl sm:text-3xl font-runic font-bold text-nordic-text leading-tight">
                 Utilidades & Respaldos

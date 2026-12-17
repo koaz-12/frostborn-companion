@@ -97,34 +97,34 @@
   "wallTiers": [
     {
       "tier": 1,
-      "name": "Pared de Pino / Madera",
-      "durability": "150 HP",
-      "raidResistance": "Muy Baja (Rompe con hacha de pino/cobre)",
-      "materialsPerWall": "Madera de Pino x20, Cuerda x5",
+      "name": "Pared de Pino (T1)",
+      "durability": "Nivel 1 (Básica)",
+      "raidResistance": "Muy Baja (Se rompe con hacha básica)",
+      "materialsPerWall": "Tronco de Pino x1",
       "icon": "🪵"
     },
     {
       "tier": 2,
-      "name": "Pared de Piedra Caliza",
-      "durability": "500 HP",
-      "raidResistance": "Media (Requiere hacha de hierro o ganzúa)",
-      "materialsPerWall": "Bloques de Piedra x20, Tablas x10, Clavos x10",
-      "icon": "🧱"
+      "name": "Madera Reforzada (T2)",
+      "durability": "Nivel 2 (Reforzada)",
+      "raidResistance": "Baja (Requiere hacha de hierro)",
+      "materialsPerWall": "Piedra Caliza x10, Tablas de Pino x20",
+      "icon": "🪓"
     },
     {
       "tier": 3,
-      "name": "Pared de Hierro Reforzado",
-      "durability": "1,500 HP",
-      "raidResistance": "Alta (Requiere bomba de pólvora o hacha de acero)",
-      "materialsPerWall": "Placa de Hierro x10, Sujeciones x10, Bloques x30",
-      "icon": "⛓️"
+      "name": "Pared de Piedra (T3)",
+      "durability": "Nivel 3 (Mazo)",
+      "raidResistance": "Media (Requiere Mazo de Hierro / Sledgehammer)",
+      "materialsPerWall": "Bloques de Piedra x20, Tablas de Arce x10",
+      "icon": "🧱"
     },
     {
       "tier": 4,
-      "name": "Pared de Acero Blindado",
-      "durability": "4,000 HP",
-      "raidResistance": "Máxima (Casi impenetrable sin múltiples bombas)",
-      "materialsPerWall": "Placa de Acero x10, Engranajes x10, Barniz x5",
+      "name": "Pared de Hierro (T4)",
+      "durability": "Nivel 4 (Blindada)",
+      "raidResistance": "Alta (Requiere 1 Bomba Nórdica)",
+      "materialsPerWall": "Placa de Acero x20, Placa de Estaño x15",
       "icon": "🛡️"
     }
   ],

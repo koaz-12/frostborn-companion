@@ -13,14 +13,14 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     priority: 'keep_always',
     summary: 'Recurso multiusos esencial desde el día 1 hasta el endgame: sirve para arcos, curación, trampas, bombas de raid, estructuras y Distrito.',
     howToGet: [
-      'Secador de Pieles / Banco de Curtido (2 Fibras Vegetales → 1 Cuerda)',
-      'Cofres de zonas verdes, amarillas y rojas',
-      'Botín de enemigos bandidos, saqueadores y cofres de campamentos'
+      'Secador de Pieles (2 Fibras Vegetales → 1 Cuerda, 4 min)',
+      'Botín común de Draugr y Gigantes (0-2 por enemigo)',
+      'Cofres de zonas verdes, amarillas y rojas'
     ],
     uses: [
       {
         title: 'Curación rápida (Vendajes)',
-        detail: 'Se requieren 2 Cuerdas + 4 Telas para fabricar Vendajes, indispensables en mazmorras y PvP.',
+        detail: 'Se requieren 2 Cuerdas + 4 Telas de Lino para fabricar Vendajes, indispensables en mazmorras y PvP.',
         tag: 'craft'
       },
       {
@@ -29,8 +29,8 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'craft'
       },
       {
-        title: 'Raids y Asedios (Bombas y Hachas)',
-        detail: 'Necesaria para fabricar Bombas de Pólvora (5 Cuerdas c/u) y Hachas de Saqueador para derribar bases.',
+        title: 'Raids y Asedios (Bomba Nórdica y Hachas)',
+        detail: 'Necesaria para fabricar Bombas Nórdicas (2 Cuerdas c/u) y Hachas de Saqueador para derribar bases.',
         tag: 'raid'
       },
       {
@@ -49,7 +49,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       }
     ],
-    proTip: 'Nunca tires la Cuerda ni la Fibra Vegetal. Mantén siempre al menos 2-3 stacks en cofres porque se quema rapidísimo fabricando Vendajes, Bolas y Bombas de Pólvora.'
+    proTip: 'Nunca tires la Cuerda ni la Fibra Vegetal. Mantén siempre al menos 2-3 stacks en cofres porque se consumen rápido en Vendajes, Bolas y piezas para el Altar.'
   },
   {
     id: 'plant_fiber',
@@ -129,7 +129,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     priority: 'keep_always',
     summary: 'Material central para armaduras verdes/azules/moradas, mochilas, escudos, sillas y subidas de Distrito.',
     howToGet: [
-      'Secador de Pieles (a partir de Piel de Animal)',
+      'Secador de Pieles (1 Piel de Animal → 1 Cuero, 4 min)',
       'Cofres de Tumbas, Sanctum de Odín y zonas amarillas/rojas'
     ],
     uses: [
@@ -237,7 +237,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     priority: 'keep_always',
     summary: 'Tejido reforzado para armaduras azules y moradas, mochilas grandes, sets de invierno y Distrito de nivel medio-alto.',
     howToGet: [
-      'Telar (refinando Tela de Lino)',
+      'Telar (2 Telas de Lino → 1 Tela Gruesa, 2 min)',
       'Cofres de Tumbas, Sanctum de Odín y zonas rojas'
     ],
     uses: [
@@ -263,37 +263,6 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
       }
     ],
     proTip: 'Convierte excedentes de Tela de Lino en Tela Gruesa para duplicar la eficiencia del espacio en tus cofres.'
-  },
-  {
-    id: 'piece_of_sail',
-    name: 'Trozo de Vela',
-    nameEn: 'Piece of Sail',
-    category: 'cloth',
-    icon: '⛵',
-    priority: 'high_value',
-    summary: 'Recurso marítimo escaso utilizado principalmente para construir/mejorar el Drakkar (Barco) y niveles avanzados del Distrito.',
-    howToGet: [
-      'Evento del Barco Hundido / Naufragios costeros',
-      'Cofres de zonas costeras, tumbas y recompensas de temporada'
-    ],
-    uses: [
-      {
-        title: 'Construcción del Barco / Drakkar',
-        detail: 'Pieza clave junto al Timón y el Mascarón de Proa para completar tu embarcación.',
-        tag: 'base'
-      },
-      {
-        title: 'Avance del Distrito',
-        detail: 'Solicitado en hitos específicos de niveles avanzados de Nuevo Heim.',
-        tag: 'district'
-      },
-      {
-        title: 'Intercambio con jugadores',
-        detail: 'Tiene buen valor de trueque en el mercado de la comunidad por ser un drop limitado.',
-        tag: 'trade'
-      }
-    ],
-    proTip: 'Guárdalos en un cofre seguro de piezas raras; cuando el Distrito o el Barco los pidan te ahorrarán días de esperar eventos.'
   },
 
   // =========================================================================
@@ -377,24 +346,19 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     priority: 'keep_always',
     summary: 'Indispensables para mejorar cofres, muebles, escudos verdes, ganzúas, Laboratorio y subir el Distrito.',
     howToGet: [
-      'Banco de Trabajo / Yunque (1 Lingote de Hierro → Clavos)',
+      'Banco de Trabajo (1 Lingote de Hierro → Clavos, 4 min)',
       'Cofres de zonas amarillas/rojas, Tumbas y Sanctum de Odín'
     ],
     uses: [
       {
-        title: 'Cofres y Almacenamiento',
+        title: 'Cofres, Paredes y Almacenamiento',
         detail: 'Imprescindibles para fabricar y mejorar Cofres Medianos, Grandes y Masivos.',
         tag: 'base'
       },
       {
-        title: 'Escudos y Armas de Donación',
-        detail: 'Usados en el Escudo de Madera Reforzado (2 Clavos), excelente para donar al Altar de Odín.',
+        title: 'Escudos, Herramientas y Armas de Donación',
+        detail: 'Usados en Picos Fuertes (2 Clavos), Escudo de Madera Reforzado (2 Clavos) y armaduras verdes/azules.',
         tag: 'craft'
-      },
-      {
-        title: 'Ganzúas y Mecanismos',
-        detail: 'Ingrediente base junto con Piezas Metálicas para fabricar Ganzúas Simples de raid.',
-        tag: 'raid'
       },
       {
         title: 'Muebles y Laboratorio',
@@ -415,35 +379,30 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     nameEn: 'Forged Fasteners',
     category: 'metal',
     icon: '🔩',
-    priority: 'keep_always',
-    summary: 'Pieza metálica de anclaje crucial para Bombas de Pólvora, mejoras de muros de piedra/metal, estaciones y Distrito.',
+    priority: 'high_value',
+    summary: 'Pieza metálica rara NO crafteable esencial para armaduras de Placas (moradas), Mazo (Sledgehammer), Arco de Dragón y niveles altos del Distrito.',
     howToGet: [
-      'Yunque / Banco de Trabajo (Lingotes de Hierro + Clavos)',
-      'Cofres de Tumbas, Sanctum de Odín y zonas rojas'
+      'No crafteable — Se obtiene en cofres del Sanctum de Odín',
+      'Alijos y cofres de mazmorras o zonas de alto nivel'
     ],
     uses: [
       {
-        title: 'Bombas de Pólvora (Raids)',
-        detail: 'Cada Bomba de Pólvora exige Sujeción Forjada para ensamblarse en el Banco de Trabajo.',
-        tag: 'raid'
-      },
-      {
-        title: 'Armas y Armaduras avanzadas',
-        detail: 'Uniones metálicas para armaduras pesadas, escudos avanzados y armas azules/moradas.',
+        title: 'Armaduras de Placas (Épicas Moradas)',
+        detail: 'Obligatoria para craftear Yelmo, Botas, Pantalones y Coraza de Placas junto con Placas de Acero.',
         tag: 'craft'
       },
       {
-        title: 'Mejoras de Base y Estaciones',
-        detail: 'Necesarias para reforzar cofres de alto nivel, puertas y mesas avanzadas.',
-        tag: 'base'
+        title: 'Mazo de Asedio y Arco de Dragón',
+        detail: 'Requerida para el Mazo (Sledgehammer, 2 Sujeciones) que rompe muros de piedra, y armas de élite.',
+        tag: 'raid'
       },
       {
         title: 'Avance del Distrito',
-        detail: 'Solicitadas en gran número en niveles medios y altos del Distrito.',
+        detail: 'Solicitada en grandes cantidades en niveles medios y altos de Nuevo Heim.',
         tag: 'district'
       }
     ],
-    proTip: 'No confundir con Sujeción de Hueso: las Sujeciones Forjadas son de hierro y se necesitan en masa para Bombas y Distrito.'
+    proTip: 'Al NO poderse fabricar, nunca tires las Sujeciones Forjadas ni las confundas con las de Hueso. Guárdalas siempre para el Distrito y equipo épico.'
   },
   {
     id: 'metal_parts',
@@ -479,38 +438,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       }
     ],
-    proTip: 'Guarda un stock fijo para Ganzúas si planeas hacer raids: quedarte sin ganzúas frente a cofres cerrados del enemigo es el peor error.'
-  },
-  {
-    id: 'gears',
-    name: 'Engranajes',
-    nameEn: 'Gears',
-    category: 'metal',
-    icon: '⚙️',
-    priority: 'high_value',
-    summary: 'Mecanismos raros que no se farmean en nodos normales; esenciales para mesas avanzadas, trampas mecánicas y Distrito.',
-    howToGet: [
-      'Cofres del Sanctum de Odín, Tumbas y Sótanos',
-      'Alijos de eventos y cofres de zonas rojas'
-    ],
-    uses: [
-      {
-        title: 'Mesas avanzadas y maquinaria',
-        detail: 'Necesarios para construir estaciones mecánicas, mesas de ingeniería y mejoras de taller.',
-        tag: 'base'
-      },
-      {
-        title: 'Trampas y mecanismos defensivos',
-        detail: 'Usados en trampas complejas y mecanismos de protección de cofres.',
-        tag: 'raid'
-      },
-      {
-        title: 'Avance del Distrito',
-        detail: 'Requeridos en varios niveles clave de Nuevo Heim.',
-        tag: 'district'
-      }
-    ],
-    proTip: 'Al ser un ítem exclusivo de loot/cofres, guárdalos siempre en tu cofre más protegido contra raids.'
+    proTip: 'Guarda un stock fijo para armaduras verdes y piezas de taller: las Piezas Metálicas son muy demandadas por el Distrito.'
   },
   {
     id: 'pliers',
@@ -550,24 +478,19 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'metal',
     icon: '⛏️',
     priority: 'common_farm',
-    summary: 'Primer metal importante del juego; se funde en Lingotes de Cobre para armas verdes, donaciones al Altar y Bronce.',
+    summary: 'Primer metal raro de vetas PvP; se funde en el Horno (5 Minerales = 1 Lingote de Cobre) para armas verdes, Acero, Oricalco y Ebonita.',
     howToGet: [
-      'Picando vetas de cobre en Riscos Amarillos y Rojos (requiere Pico Fuerte)',
+      'Picando vetas de cobre en zonas PvP (Garm\'s Fangs, Desperate\'s Foothills, Northern Valley) con Pico Fuerte',
       'Cofres de zonas amarillas y Tumbas'
     ],
     uses: [
       {
         title: 'Fundición de Lingotes de Cobre',
-        detail: '2 Minerales de Cobre en el Horno producen 1 Lingote de Cobre.',
+        detail: '5 Minerales de Cobre en el Horno de Fundición producen 1 Lingote de Cobre (1 hora).',
         tag: 'craft'
-      },
-      {
-        title: 'Avance del Distrito',
-        detail: 'Algunos niveles tempranos piden mineral crudo o lingotes de cobre.',
-        tag: 'district'
       }
     ],
-    proTip: 'Funde siempre con Carbón Vegetal en lugar de Troncos de Pino: rinde mucho más por unidad de madera.'
+    proTip: 'Al requerir 5 minerales por lingote y tardar 1 hora, aprovecha cada veta que veas y lleva Pico Fuerte de repuesto.'
   },
   {
     id: 'copper_ingot',
@@ -576,9 +499,9 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'metal',
     icon: '🟧',
     priority: 'keep_always',
-    summary: 'El combustible del Altar de Odín: sirve para fabricar Picos Fuertes, Espadas Verdes, Bronce, Banco de Trabajo y Distrito.',
+    summary: 'Metal esencial tanto para donar al Altar (Picos Fuertes y Espadas Verdes) como para fundir Acero, Oricalco y Ebonita en el Horno Avanzado.',
     howToGet: [
-      'Horno de Fundición (2 Minerales de Cobre)',
+      'Horno de Fundición (5 Minerales de Cobre — 1 hora)',
       'Cofres de Tumbas, Sanctum de Odín y zonas amarillas/rojas'
     ],
     uses: [
@@ -588,13 +511,13 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'dungeon'
       },
       {
-        title: 'Aleación de Bronce',
-        detail: 'Se combina con Estaño en el horno para obtener Lingotes de Bronce.',
+        title: 'Aleaciones Avanzadas (Acero, Oricalco y Ebonita)',
+        detail: '1 Lingote de Cobre es obligatorio en el Horno Avanzado para fabricar Acero, Oricalco y Ebonita.',
         tag: 'craft'
       },
       {
-        title: 'Construcción de Estaciones',
-        detail: 'Necesario para el Banco de Trabajo, mesas de herrería y mejoras de taller.',
+        title: 'Construcción de Estaciones y Muebles',
+        detail: 'Necesario para el Banco de Trabajo (2 Cobre), Lámparas y mejoras de taller.',
         tag: 'base'
       },
       {
@@ -603,38 +526,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       }
     ],
-    proTip: 'Si buscas subir clases al nivel 3 rápido, convierte tus Lingotes de Cobre en Picos Fuertes (6 pts por lingote) antes que en armas costosas.'
-  },
-  {
-    id: 'bronze_ingot',
-    name: 'Lingote de Bronce',
-    nameEn: 'Bronze Ingot',
-    category: 'metal',
-    icon: '🟫',
-    priority: 'keep_always',
-    summary: 'Aleación intermedia para armas/armaduras azules, herramientas duraderas, estaciones y niveles medios del Distrito.',
-    howToGet: [
-      'Horno de Fundición (Cobre + Estaño)',
-      'Cofres de Tumbas y Sanctum de Odín'
-    ],
-    uses: [
-      {
-        title: 'Armas y Armaduras Azules',
-        detail: 'Usado en espadas, hachas, escudos y petos de tier intermedio.',
-        tag: 'craft'
-      },
-      {
-        title: 'Avance del Distrito',
-        detail: 'Requerido en bloques importantes en niveles intermedios de Nuevo Heim.',
-        tag: 'district'
-      },
-      {
-        title: 'Donaciones al Altar',
-        detail: 'Las armas de bronce donan buenos puntos, aunque son más caras que el cobre.',
-        tag: 'dungeon'
-      }
-    ],
-    proTip: 'No gastes Bronce en el Altar si todavía necesitas subir el Distrito; el Cobre es mucho más eficiente para donar.'
+    proTip: 'Si buscas subir clases al nivel 3 rápido, convierte tus Lingotes de Cobre en Picos Fuertes (6 pts por lingote) sin descuidar tu reserva para Acero y Distrito.'
   },
   {
     id: 'iron_ore',
@@ -671,18 +563,18 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     priority: 'keep_always',
     summary: 'Columna vertebral del mid/late-game: produce Placas, Clavos, Sujeciones, Acero, Arcos, Trampas, Balas y equipo fuerte.',
     howToGet: [
-      'Horno de Fundición (2 Minerales de Hierro)',
+      'Horno de Fundición (2 Minerales de Hierro en 4 min, o 4 Chatarras de Hierro en 2m 40s)',
       'Cofres de Sanctum de Odín, Tumbas y zonas rojas'
     ],
     uses: [
       {
-        title: 'Derivados metálicos (Placas, Clavos, Sujeciones)',
-        detail: '2 Lingotes = 1 Placa de Hierro; 1 Lingote = Clavos; base para Sujeciones Forjadas y Acero.',
+        title: 'Derivados metálicos (Placas, Clavos y Acero)',
+        detail: '1 Lingote = 1 Placa de Hierro (1 h) o Clavos (4 min); 1 Lingote también entra en cada Lingote de Acero.',
         tag: 'craft'
       },
       {
-        title: 'Armas, Trampas y Munición',
-        detail: 'Arcos (1 Hierro), Trampas de Choque (3 Hierro), Balas Encadenadas (6 Hierro) y armas azules/moradas.',
+        title: 'Armas, Ganzúas y Munición',
+        detail: 'Ganzúa Simple (4 Hierro), Arcos (1 Hierro), Trampas de Choque (3 Hierro), armaduras Raiding/Cuero y armas azules.',
         tag: 'raid'
       },
       {
@@ -691,7 +583,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       }
     ],
-    proTip: 'Nunca dejes el Horno apagado si tienes Mineral de Hierro. Necesitarás cientos de lingotes entre Placas para Bombas, Clavos y Distrito.'
+    proTip: 'Nunca dejes el Horno apagado si tienes Mineral o Chatarra de Hierro: 4 Chatarras también te dan 1 Lingote de Hierro.'
   },
   {
     id: 'iron_plate',
@@ -700,25 +592,20 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'metal',
     icon: '🛡️',
     priority: 'keep_always',
-    summary: 'Lámina metálica esencial para Bombas de Pólvora, cofres reforzados, armaduras pesadas y muros/puertas resistentes.',
+    summary: 'Lámina metálica clave para armaduras de élite (Instigador, etc.), cofres reforzados, estaciones y niveles del Distrito.',
     howToGet: [
-      'Banco de Trabajo / Yunque (2 Lingotes de Hierro → 1 Placa)',
+      'Banco de Trabajo (1 Lingote de Hierro → 1 Placa de Hierro, 1 hora)',
       'Cofres del Sanctum de Odín y Tumbas'
     ],
     uses: [
       {
-        title: 'Bombas de Pólvora (Raids)',
-        detail: 'Cada Bomba de Pólvora requiere 5 Placas de Hierro: es tu principal consumo si haces asedios.',
-        tag: 'raid'
-      },
-      {
-        title: 'Armaduras pesadas y escudos',
-        detail: 'Base de sets de Protector, Berserker y escudos metálicos.',
+        title: 'Armaduras y Escudos Avanzados',
+        detail: 'Requerida en piezas como Armadura de Instigador y escudos pesados.',
         tag: 'craft'
       },
       {
-        title: 'Cofres Grandes y Muros',
-        detail: 'Usada para reforzar almacenamiento y defensas de la base familiar.',
+        title: 'Cofres y Estaciones de Base',
+        detail: 'Usada para reforzar almacenamiento y estructuras del campamento.',
         tag: 'base'
       },
       {
@@ -727,7 +614,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       }
     ],
-    proTip: 'Ahorra al menos 20-30 Placas en reserva si tu familia planea hacer raids con bombas de pólvora.'
+    proTip: 'Como cada Placa tarda 1 hora completa en el Banco de Trabajo, ponlas a fabricar antes de desconectarte o dormir.'
   },
   {
     id: 'steel_ingot',
@@ -736,29 +623,24 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'metal',
     icon: '⛓️',
     priority: 'high_value',
-    summary: 'Metal avanzado para equipo épico, Placas de Acero, cofres masivos, muros nivel 4 y niveles altos del Distrito.',
+    summary: 'Aleación avanzada hecha en Horno Avanzado; base de Placas de Acero, Picos de Acero, Cofres Grandes y Ganzúas Maestras.',
     howToGet: [
-      'Horno Avanzado (Hierro + Carbón + Estaño/aleación)',
+      'Horno Avanzado (1 Lingote de Estaño + 1 Lingote de Hierro + 1 Lingote de Cobre + 2 Carbón Vegetal — 1h 30m)',
       'Cofres de Oro/Plata del Sanctum de Odín y Jefes'
     ],
     uses: [
       {
-        title: 'Placas de Acero',
-        detail: '2 Lingotes de Acero en el Yunque producen 1 Placa de Acero para blindaje máximo.',
+        title: 'Placas de Acero y Picos de Acero',
+        detail: '1 Lingote de Acero = 1 Placa de Acero (1h 30m); 10 Lingotes de Acero para Pico de Acero.',
         tag: 'craft'
       },
       {
-        title: 'Armas y Armaduras Épicas (Moradas)',
-        detail: 'Requerido en crafteos de armas de alto daño y armaduras pesadas de endgame.',
-        tag: 'craft'
-      },
-      {
-        title: 'Avance del Distrito (Alto Nivel)',
-        detail: 'Indispensable en niveles avanzados de Nuevo Heim.',
-        tag: 'district'
+        title: 'Cofres Grandes y Ganzúas Maestras',
+        detail: '2 Acero por cada Cofre Grande y 1-3 Acero para Ganzúas de ladrón/maestras.',
+        tag: 'raid'
       }
     ],
-    proTip: 'No gastes Lingotes de Acero en armas que puedes saquear en Odín; resérvalos para muros nivel 4, cofres masivos y Distrito.'
+    proTip: 'No gastes Lingotes de Acero en armas que puedes saquear en Odín; resérvalos para Cofres Grandes, Placas de Acero y Ganzúas.'
   },
   {
     id: 'steel_plate',
@@ -767,21 +649,21 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'metal',
     icon: '🛡️',
     priority: 'high_value',
-    summary: 'Blindaje de élite utilizado para muros de nivel máximo (anti-raid), Cofres Masivos y armaduras endgame.',
+    summary: 'Blindaje de élite utilizado para Paredes Nivel 4 (Hierro), Cofres Masivos, Sets Pesados/Placas y Distrito.',
     howToGet: [
-      'Yunque / Banco de Trabajo (2 Lingotes de Acero)',
+      'Banco de Trabajo (1 Lingote de Acero → 1 Placa de Acero, 1h 30m)',
       'Cofres de Oro del Sanctum de Odín y Alijos de Eventos'
     ],
     uses: [
       {
-        title: 'Muros de Acero (Nivel 4)',
-        detail: 'La defensa definitiva de tu base: protege tu cuarto del tesoro contra bombas comunes.',
+        title: 'Muros Nivel 4 (Hierro: 20 Placas de Acero)',
+        detail: 'Junto a 15 Placas de Estaño blinda tu base al nivel 4, obligando al enemigo a gastar Bombas Nórdicas.',
         tag: 'base'
       },
       {
-        title: 'Cofres Masivos',
-        detail: 'Indispensable para crear los cofres con mayor capacidad del campamento.',
-        tag: 'base'
+        title: 'Cofres Masivos y Armaduras Épicas',
+        detail: '15 Placas de Acero para Cofre Masivo; 1 Placa por pieza en sets Pesado y de Placas.',
+        tag: 'craft'
       },
       {
         title: 'Avance del Distrito',
@@ -789,7 +671,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       }
     ],
-    proTip: 'Prioriza blindar primero el núcleo central (cuarto de cofres de valor) con Placas de Acero antes que paredes exteriores.'
+    proTip: 'Prioriza blindar primero el núcleo central (cuarto de cofres de valor) con 20 Placas de Acero antes que paredes exteriores.'
   },
   {
     id: 'tin_ingot',
@@ -798,29 +680,29 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'metal',
     icon: '⬜',
     priority: 'high_value',
-    summary: 'Metal esencial para fabricar Bronce, Acero, Varillas de Estaño, Placas de Estaño y subir el Distrito.',
+    summary: 'Metal clave fundido a partir de Varillas de Estaño; obligatorio para Acero, Oricalco, Ebonita, Placas de Estaño y sets Pesados.',
     howToGet: [
-      'Horno de Fundición (a partir de Mineral de Estaño del Norte)',
+      'Horno de Fundición (2 Varillas de Estaño → 1 Lingote de Estaño, 26m 40s)',
       'Cofres de Tumbas y Sanctum de Odín'
     ],
     uses: [
       {
-        title: 'Aleaciones de Bronce y Acero',
-        detail: 'Necesario para fundir lingotes de Bronce y lingotes de Acero.',
+        title: 'Aleaciones del Horno Avanzado',
+        detail: 'Necesitas 1 Lingote de Estaño por cada Lingote de Acero, Oricalco o Ebonita.',
         tag: 'craft'
       },
       {
-        title: 'Varillas y Placas de Estaño',
-        detail: 'Se procesa en el Banco de Trabajo para obtener Varillas y Placas de Estaño.',
+        title: 'Placas de Estaño y Armaduras Pesadas',
+        detail: '1 Estaño = 1 Placa de Estaño (1 h); 1 Estaño por pieza en Set Pesado (Yelmo, Peto, Pantalones, Botas).',
         tag: 'craft'
       },
       {
         title: 'Avance del Distrito',
-        detail: 'Pedido en numerosos niveles medios y avanzados.',
+        detail: 'Pedido en numerosos niveles medios y avanzados de Nuevo Heim.',
         tag: 'district'
       }
     ],
-    proTip: 'Guarda todo el Estaño que saques en Tumbas y el Norte; es clave para no frenar tu producción de Acero y Varillas.'
+    proTip: 'El Estaño NO se pica en minas: guarda todas las Varillas de Estaño de Odín/Tesorerías y fúndelas de 2 en 2.'
   },
   {
     id: 'tin_rod',
@@ -829,24 +711,24 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'metal',
     icon: '🥢',
     priority: 'high_value',
-    summary: 'Pieza metálica refinada usada en armas/herramientas especiales, mecanismos de taller y niveles avanzados del Distrito.',
+    summary: 'Pieza metálica de mazmorra cuya función principal es fundirse en Lingotes de Estaño (2 Varillas = 1 Lingote) y subir el Distrito.',
     howToGet: [
-      'Mesa de Herrería / Banco de Trabajo (a partir de Lingotes de Estaño)',
-      'Cofres de Tumbas y Sanctum de Odín'
+      'Cofres del Sanctum de Odín y Tesorerías (Común, Noble y Real)',
+      'Cofres de Tumbas y botín de eventos'
     ],
     uses: [
+      {
+        title: 'Fundición de Lingotes de Estaño',
+        detail: '2 Varillas de Estaño en el Horno de Fundición producen 1 Lingote de Estaño (26m 40s).',
+        tag: 'craft'
+      },
       {
         title: 'Avance del Distrito',
         detail: 'Requerida en cantidades específicas en niveles medios-altos de Nuevo Heim.',
         tag: 'district'
-      },
-      {
-        title: 'Armas y bastones refinados',
-        detail: 'Componente estructural para bastones, astas reforzadas y mejoras de estaciones.',
-        tag: 'craft'
       }
     ],
-    proTip: 'Fabrica Varillas de Estaño solo cuando las necesites para una receta o nivel del Distrito, así conservas el Estaño en lingotes.'
+    proTip: 'No fundas todas tus Varillas de Estaño de golpe sin revisar si el próximo nivel de tu Distrito te pide Varillas sin fundir.'
   },
   {
     id: 'tin_plate',
@@ -855,25 +737,77 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'metal',
     icon: '🛡️',
     priority: 'craft_on_demand',
-    summary: 'Lámina ligera de estaño empleada en mejoras de estaciones, equipo intermedio y recetas de herrería.',
+    summary: 'Lámina de estaño indispensable para Paredes Nivel 4 (Hierro), Mazo (Sledgehammer) y mejoras de estaciones.',
     howToGet: [
-      'Banco de Trabajo / Yunque (a partir de Lingotes de Estaño)',
+      'Banco de Trabajo (1 Lingote de Estaño → 1 Placa de Estaño, 1 hora)',
       'Cofres de mazmorras y eventos'
     ],
     uses: [
       {
-        title: 'Estaciones y Taller',
-        detail: 'Utilizada en la construcción y mejora de mesas de producción y contenedores.',
+        title: 'Muros Nivel 4 (15 Placas de Estaño)',
+        detail: 'Junto con 20 Placas de Acero, cada muro Nivel 4 requiere 15 Placas de Estaño.',
         tag: 'base'
       },
       {
-        title: 'Equipo de tier medio',
-        detail: 'Componente para escudos ligeros, piezas de armadura y accesorios metálicos.',
+        title: 'Mazo de Asedio (Sledgehammer)',
+        detail: 'Se requieren 2 Placas de Estaño (junto a Oricalco y Tablas de Arce) para fabricar el Mazo.',
+        tag: 'raid'
+      }
+    ],
+    proTip: 'Mantenlas como Lingotes de Estaño hasta saber si vas a fundir Acero/Oricalco o subir paredes a Nivel 4.',
+    isExtra: true
+  },
+  {
+    id: 'orichalcum_ore',
+    name: 'Mineral de Oricalco',
+    nameEn: 'Orichalcum Ore',
+    category: 'metal',
+    icon: '❇️',
+    priority: 'high_value',
+    summary: 'Mineral legendario verde brillante de zonas endgame; base para fundir Lingotes de Oricalco y fabricar el Mazo (Sledgehammer).',
+    howToGet: [
+      'Grietas de Helheim (Helheim Rifts) y zonas de máximo peligro del Norte',
+      'Cofres de élite y recompensas de temporada'
+    ],
+    uses: [
+      {
+        title: 'Fundición de Lingotes de Oricalco',
+        detail: '1 Mineral de Oricalco + 1 Estaño + 1 Cobre + 3 Carbón en Horno Avanzado = 1 Lingote de Oricalco.',
+        tag: 'craft'
+      },
+      {
+        title: 'Mazo de Asedio (Sledgehammer)',
+        detail: 'Requiere 6 Minerales de Oricalco crudos (sin fundir) junto con Tablas de Arce y Placas de Estaño.',
+        tag: 'raid'
+      }
+    ],
+    proTip: 'Guarda al menos 6 Minerales sin fundir si planeas craftear un Mazo para derribar muros de piedra en raids.'
+  },
+  {
+    id: 'orichalcum_ingot',
+    name: 'Lingote de Oricalco',
+    nameEn: 'Orichalcum Ingot',
+    category: 'metal',
+    icon: '💚',
+    priority: 'high_value',
+    summary: 'Metal legendario de máxima dureza; ingrediente obligatorio de la Bomba Nórdica y equipo endgame.',
+    howToGet: [
+      'Horno Avanzado (1 Lingote de Estaño + 1 Mineral de Oricalco + 1 Lingote de Cobre + 3 Carbón — 1h 30m)',
+      'Cofres legendarios de Odín y eventos'
+    ],
+    uses: [
+      {
+        title: 'Bomba Nórdica (Raids T4/T5)',
+        detail: 'Cada Bomba Nórdica requiere 2 Lingotes de Oricalco para reventar muros de Hierro y Hierro Fortificado.',
+        tag: 'raid'
+      },
+      {
+        title: 'Equipo Legendario',
+        detail: 'Base de armas y herramientas míticas de máximo tier en Frostborn.',
         tag: 'craft'
       }
     ],
-    proTip: 'Mantenlas como Lingotes de Estaño hasta que una receta específica te pida Placas de Estaño.',
-    isExtra: true
+    proTip: 'Es uno de los lingotes más caros del juego: protégelo en tu bóveda más segura y úsalo exclusivamente para Bombas Nórdicas o equipo mítico.'
   },
   {
     id: 'silver',
@@ -882,11 +816,11 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'special',
     icon: '🪙',
     priority: 'keep_always',
-    summary: 'Moneda principal de Nuevo Heim: paga el mercado, reinicios, impuestos del Distrito, compras en la ciudad y crafteos especiales.',
+    summary: 'Moneda principal de Nuevo Heim: paga el mercado, reinicios, impuestos del Distrito, compras en la ciudad y entregas de nivel.',
     howToGet: [
       'Impuesto diario de tu Distrito (crece al subir Nuevo Heim)',
       'Misiones diarias de la Taberna y Torneos',
-      'Cofres de Mazmorras, Tumbas y venta/comercio'
+      'Cofres de Mazmorras, Tumbas y comercio'
     ],
     uses: [
       {
@@ -898,40 +832,9 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         title: 'Avance del Distrito',
         detail: 'Muchos niveles de Nuevo Heim piden Monedas de Plata directas.',
         tag: 'district'
-      },
-      {
-        title: 'Lingotes de Plata',
-        detail: 'Se pueden transformar o usar junto a plata refinada en recetas de alto nivel.',
-        tag: 'craft'
       }
     ],
     proTip: 'Subir tu Distrito aumenta tus monedas diarias pasivas de impuestos: invertir plata temprano en Nuevo Heim se paga solo con el tiempo.'
-  },
-  {
-    id: 'silver_ingot',
-    name: 'Lingote de Plata',
-    nameEn: 'Silver Ingot',
-    category: 'metal',
-    icon: '🪙',
-    priority: 'high_value',
-    summary: 'Metal precioso usado en equipo de élite, encantamientos/armas contra no-muertos y niveles altos del Distrito.',
-    howToGet: [
-      'Fundición de plata y alijos de asedios/eventos',
-      'Cofres de alto nivel en Sanctum de Odín'
-    ],
-    uses: [
-      {
-        title: 'Avance del Distrito (Alto Nivel)',
-        detail: 'Requerido en niveles avanzados de Nuevo Heim.',
-        tag: 'district'
-      },
-      {
-        title: 'Armas y joyería rúnica',
-        detail: 'Componente de equipo morado/legendario y objetos ceremoniales.',
-        tag: 'craft'
-      }
-    ],
-    proTip: 'Guárdalo exclusivamente para el Distrito y recetas legendarias; es muy costoso reponerlo.'
   },
   {
     id: 'gold_ore',
@@ -994,8 +897,8 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     priority: 'high_value',
     summary: 'Metal oscuro de máximo prestigio; imprescindible para el Laboratorio, armas/armaduras legendarias y Distrito endgame.',
     howToGet: [
-      'Sanctum de Odín (Hard Mode / Cofre de Oro / La Forja)',
-      'Eventos PvP, Santuarios Legendarios y cofres de temporada'
+      'Horno Avanzado (1 Estaño + 1 Mineral de Ebonita + 1 Cobre + 4 Carbón — 1h 30m)',
+      'Sanctum de Odín (Hard Mode / Cofre de Oro / La Forja) y eventos'
     ],
     uses: [
       {
@@ -1070,7 +973,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     priority: 'keep_always',
     summary: 'Madera procesada indispensable para muros Nivel 2, cofres, Picos Fuertes, Arcos, Escudos Verdes y el Distrito.',
     howToGet: [
-      'Banco de Carpintero (Troncos de Pino)',
+      'Banco de Carpintero (1 Tronco de Pino → 1 Tabla de Pino, 4 min)',
       'Cofres de zonas verdes y amarillas'
     ],
     uses: [
@@ -1163,7 +1066,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     priority: 'keep_always',
     summary: 'Madera refinada clave para muros de piedra (Nvl 3), Banco de Trabajo, Mesa de Comedor, cofres grandes y Distrito.',
     howToGet: [
-      'Banco de Carpintero (Troncos de Arce)',
+      'Banco de Carpintero (3 Troncos de Arce → 1 Tabla de Arce, 20 min)',
       'Cofres del Sanctum de Odín y Tumbas'
     ],
     uses: [
@@ -1255,25 +1158,20 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'wood',
     icon: '⬛',
     priority: 'keep_always',
-    summary: 'El mejor combustible del juego para Hornos y fogatas, y además ingrediente obligatorio de la Pólvora y el Acero.',
+    summary: 'El mejor combustible del juego para Hornos y fogatas, e ingrediente obligatorio para fundir Acero, Oricalco y Ebonita.',
     howToGet: [
-      'Carbonera / Campfire (quemando Troncos o Tablas de Pino)',
+      'Hoguera / Campfire (1 Tronco de Pino → 1 Carbón, o 1 Tabla de Pino → 2 Carbón)',
       'Cofres de zonas de recursos'
     ],
     uses: [
       {
-        title: 'Fabricación de Pólvora (Raids)',
-        detail: 'Combinado con Azufre en la Mesa de Alquimia produce Pólvora para tus Bombas.',
-        tag: 'raid'
-      },
-      {
         title: 'Combustible Óptimo para Hornos',
-        detail: 'Quema mucho más tiempo que la madera cruda al fundir Cobre, Hierro, Bronce y Acero.',
+        detail: 'Quema mucho más tiempo que la madera cruda al fundir Hierro, Cobre y Estaño.',
         tag: 'base'
       },
       {
-        title: 'Fundición de Acero',
-        detail: 'Indispensable en el Horno Avanzado para fabricar Lingotes de Acero.',
+        title: 'Aleaciones en Horno Avanzado',
+        detail: 'Pide 2 Carbón por cada Lingote de Acero, 3 por Oricalco y 4 por Ebonita.',
         tag: 'craft'
       },
       {
@@ -1282,7 +1180,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       }
     ],
-    proTip: 'Pon siempre Tablas de Pino en la Carbonera usando Carbón como combustible: genera una ganancia neta enorme de Carbón.'
+    proTip: 'Sierra tus Troncos en Tablas de Pino (1:1) y quema las Tablas en la Hoguera: cada Tabla rinde 2 Carbones (el doble que quemar troncos directos).'
   },
 
   // =========================================================================
@@ -1333,18 +1231,18 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     priority: 'keep_always',
     summary: 'Material de construcción esencial para Muros Nivel 3 (anti-hachas), Banco de Trabajo, estaciones y el Distrito.',
     howToGet: [
-      'Mesa de Cantero (Piedra Caliza)',
+      'Mesa de Cantero (2 Piedras Calizas → 1 Bloque de Piedra, 4 min)',
       'Cofres de zonas amarillas y rojas'
     ],
     uses: [
       {
-        title: 'Muros y Suelos Nivel 3 (Piedra)',
-        detail: 'La barrera estándar para frenar raids baratos: obliga al atacante a usar Bombas de Pólvora.',
+        title: 'Muros de Piedra (Nivel 3: 20 Bloques)',
+        detail: 'La barrera clave para frenar raids con hachas: obliga al atacante a usar Mazo (Sledgehammer).',
         tag: 'base'
       },
       {
-        title: 'Banco de Trabajo y Talleres',
-        detail: 'El Workbench pide 8 Bloques de Piedra; también se piden en Hornos avanzados y muros del Distrito.',
+        title: 'Banco de Trabajo y Horno Avanzado',
+        detail: 'El Workbench pide 8 Bloques de Piedra y el Horno Avanzado pide 20 Bloques.',
         tag: 'base'
       },
       {
@@ -1354,32 +1252,6 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
       }
     ],
     proTip: 'Mantén tus Mesas de Cantero trabajando sin parar hasta tener al menos 2 anillos de muros de piedra alrededor de tus cofres.'
-  },
-  {
-    id: 'granite',
-    name: 'Granito',
-    nameEn: 'Granite',
-    category: 'stone',
-    icon: '🪨',
-    priority: 'high_value',
-    summary: 'Piedra volcánica/norteña ultra resistente usada en fortificaciones avanzadas, estaciones T4 y niveles altos del Distrito.',
-    howToGet: [
-      'Riscos Rojos y zonas nevadas del Norte (con Pico de Hierro/Fuerte)',
-      'Cofres de mazmorras y eventos del Norte'
-    ],
-    uses: [
-      {
-        title: 'Fortificaciones de Alto Nivel',
-        detail: 'Usado en mejoras de muros, pisos reforzados y estructuras resistentes de la base.',
-        tag: 'base'
-      },
-      {
-        title: 'Avance del Distrito',
-        detail: 'Solicitado en niveles avanzados de Nuevo Heim.',
-        tag: 'district'
-      }
-    ],
-    proTip: 'No te molestes en farmearlo antes de tener Muros Nivel 3 listos; enfócate primero en Piedra Caliza y Arce.'
   },
 
   // =========================================================================
@@ -1459,26 +1331,26 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'rare',
     icon: '🫙',
     priority: 'keep_always',
-    summary: 'Recurso utilitario vital para construir el Banco de Trabajo, el Baño, Antorchas, Timón, Maniquí de Armadura y bombas de fuego.',
+    summary: 'Recurso utilitario vital para construir el Banco de Trabajo, Mezcla Explosiva, el Baño, Antorchas, Timón y Maniquí de Armadura.',
     howToGet: [
       'Cofres de zonas amarillas y rojas',
       'Tumbas antiguas, Sótanos y Sanctum de Odín'
     ],
     uses: [
       {
+        title: 'Mezcla Explosiva (Raids)',
+        detail: 'Necesitas 2 Aceites por cada Mezcla Explosiva para fabricar Bombas Nórdicas.',
+        tag: 'raid'
+      },
+      {
         title: 'Banco de Trabajo y Estructuras',
         detail: 'Necesitas 4 Aceites para el Banco de Trabajo, además de recetas del Baño, Timón y Maniquí de Armadura.',
         tag: 'base'
       },
       {
-        title: 'Antorchas y Frascos Incendiarios',
-        detail: '1 Aceite para Antorchas y componente de objetos arrojadizos de fuego.',
-        tag: 'raid'
-      },
-      {
-        title: 'Alquimia y Mantenimiento',
-        detail: 'Usado en preparaciones alquímicas y mecanismos aceitados.',
-        tag: 'alchemy'
+        title: 'Antorchas y Alquimia',
+        detail: '1 Aceite para Antorchas y componente de objetos arrojadizos.',
+        tag: 'craft'
       }
     ],
     proTip: 'No tires el Aceite pensando que solo sirve para Antorchas: te hará falta para el Banco de Trabajo y mejoras clave de la base.',
@@ -1491,7 +1363,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'rare',
     icon: '🍶',
     priority: 'keep_always',
-    summary: 'La base líquida de casi toda la Alquimia en Frostborn: indispensable para Barniz, Bombas Curativas y todas las pociones de PvP.',
+    summary: 'Base líquida esencial de Alquimia y Raids en Frostborn: indispensable para Mezcla Explosiva, Bombas Curativas y pociones de PvP.',
     howToGet: [
       'Mesa de Alquimia / Destilería (fermentación de bayas/cultivos)',
       'Cofres de Sanctum de Odín, Tumbas y zonas amarillas/rojas'
@@ -1503,9 +1375,9 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'alchemy'
       },
       {
-        title: 'Fabricación de Barniz',
-        detail: 'Combinado con Resina en la Mesa de Alquimia produce Barniz para mejoras y Distrito.',
-        tag: 'craft'
+        title: 'Mezcla Explosiva (Raids)',
+        detail: 'Se requieren 4 botellas de Alcohol por cada Mezcla Explosiva (para Bombas Nórdicas).',
+        tag: 'raid'
       },
       {
         title: 'Curación y resistencia al frío',
@@ -1587,20 +1459,15 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'rare',
     icon: '🍯',
     priority: 'high_value',
-    summary: 'Savia rara muy demandada: sirve para Barniz, Trampas de Choque, Frasco de Fuego, Timón, Almacén de Troncos y Distrito.',
+    summary: 'Savia rara muy demandada: sirve para Trampas de Choque, Frasco de Fuego, armas verdes/moradas, Almacén de Troncos y Distrito.',
     howToGet: [
       'Drop aleatorio al talar árboles en Bosques Amarillos y Rojos',
       'Cofres del Sanctum de Odín (Cofre de Plata) y Tumbas'
     ],
     uses: [
       {
-        title: 'Fabricación de Barniz',
-        detail: 'Mezclada con Alcohol en la Mesa de Alquimia para producir Barniz.',
-        tag: 'alchemy'
-      },
-      {
-        title: 'Trampas y Armas especiales',
-        detail: 'Usada en Trampa de Choque (1 Resina), Frasco de Fuego y Ballesta de las Sombras.',
+        title: 'Armas y Trampas especiales',
+        detail: 'Usada en Ballesta de las Sombras (5 Resina), Garrote con Púas (3), Daga Ritual (2), Frasco de Fuego (3) y Trampa de Choque (1).',
         tag: 'raid'
       },
       {
@@ -1614,7 +1481,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       }
     ],
-    proTip: 'Guarda TODA la Resina que consigas. Es uno de los recursos más tediosos de farmear de golpe cuando el Distrito o el Barco te la piden.'
+    proTip: 'Guarda TODA la Resina que consigas. No se puede fabricar y cuando el Distrito o la Ballesta de las Sombras la piden ahorra horas de tala.'
   },
   {
     id: 'varnish',
@@ -1623,10 +1490,10 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'rare',
     icon: '🧴',
     priority: 'high_value',
-    summary: 'Acabado alquímico usado en muebles de lujo, refuerzos de madera noble, estaciones avanzadas y el Distrito.',
+    summary: 'Acabado raro NO crafteable hallado en el Sanctum de Odín y Tierras del Norte; usado en armas épicas (Bastón de Fresno) y el Distrito.',
     howToGet: [
-      'Mesa de Alquimia (Resina + Alcohol)',
-      'Cofres de Sanctum de Odín y Tumbas'
+      'No crafteable — Cofres del Sanctum de Odín',
+      'Cofres de las Tierras del Norte (Valle del Norte / Páramo del Norte)'
     ],
     uses: [
       {
@@ -1635,12 +1502,12 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       },
       {
-        title: 'Estaciones y Cofres avanzados',
-        detail: 'Tratamiento protector para muebles finos, barcos y almacenamiento superior.',
-        tag: 'base'
+        title: 'Armas Épicas y Estaciones',
+        detail: 'Usado en Bastón de Fresno (2 Barniz), muebles y mejoras avanzadas.',
+        tag: 'craft'
       }
     ],
-    proTip: 'No conviertas toda tu Resina en Barniz por adelantado; fabrica solo el Barniz exacto que te pida el Distrito o una receta.'
+    proTip: 'Al no poder fabricarse en mesas, guarda todo el Barniz que saques en Odín o el Norte bajo llave para tu Distrito.'
   },
   {
     id: 'sealing_wax',
@@ -1807,7 +1674,7 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
   },
 
   // =========================================================================
-  // RAIDS, PÓLVORA, BOMBAS Y GANZÚAS
+  // RAIDS, BOMBAS Y GANZÚAS
   // =========================================================================
   {
     id: 'sulphur',
@@ -1816,15 +1683,15 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'rare',
     icon: '🧪',
     priority: 'high_value',
-    summary: 'Mineral explosivo indispensable para fabricar Pólvora (Bombas de Raid), construir el Laboratorio y subir el Distrito.',
+    summary: 'Mineral explosivo indispensable para fabricar Mezcla Explosiva y Bomba Nórdica (Raids), construir el Laboratorio y subir el Distrito.',
     howToGet: [
       'Zonas Rocosas Rojas, Minas y cofres de Tumbas/Odín',
       'Alijos secretos y recompensas de torneos/temporada'
     ],
     uses: [
       {
-        title: 'Fabricación de Pólvora',
-        detail: 'Se combina con Carbón Vegetal en la Mesa de Alquimia para fabricar Pólvora.',
+        title: 'Mezcla Explosiva y Bomba Nórdica (Raids)',
+        detail: 'Se necesitan 5 Azufres por Mezcla Explosiva + 2 Azufres directos por cada Bomba Nórdica.',
         tag: 'raid'
       },
       {
@@ -1838,59 +1705,54 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
         tag: 'district'
       }
     ],
-    proTip: 'El Azufre define cuántas Bombas de Pólvora puede fabricar tu familia. Guárdalo siempre bajo llave.'
+    proTip: 'Cada Bomba Nórdica consume un total de 52 Azufres (50 en las 10 Mezclas Explosivas + 2 directos). Guárdalo siempre bajo llave.'
   },
   {
     id: 'gunpowder',
-    name: 'Pólvora',
-    nameEn: 'Gunpowder',
+    name: 'Mezcla Explosiva',
+    nameEn: 'Explosive Mixture',
     category: 'rare',
     icon: '🧨',
     priority: 'high_value',
-    summary: 'Explosivo refinado usado casi exclusivamente para fabricar Bombas de Pólvora (derribar muros de piedra) y munición.',
+    summary: 'Compuesto incendiario de Nivel 70 usado en masa para fabricar Bombas Nórdicas (10 unidades por cada bomba).',
     howToGet: [
-      'Mesa de Alquimia (Azufre + Carbón Vegetal)',
+      'Crafteo Nvl 70: 4 Alcohol + 2 Polvo Alquímico + 2 Aceite + 5 Azufre + 4 Tiras de Cuero',
       'Cofres de alto nivel y botín de raids'
     ],
     uses: [
       {
-        title: 'Bombas de Pólvora',
-        detail: 'Se necesitan 5 Pólvoras por cada Bomba de Pólvora para reventar muros Nivel 3.',
+        title: 'Fabricación de Bomba Nórdica',
+        detail: 'Cada Bomba Nórdica exige 10 Mezclas Explosivas para derribar muros de Hierro (T4/T5).',
         tag: 'raid'
-      },
-      {
-        title: 'Trampas explosivas y Distrito',
-        detail: 'Usada en trampas de asedio y niveles avanzados de Nuevo Heim.',
-        tag: 'district'
       }
     ],
-    proTip: 'Usa la Calculadora de Raids en la pestaña Familia para saber exactamente cuánta Pólvora necesitas antes de craftear de más.'
+    proTip: 'Usa la Calculadora de Raids en la pestaña Familia para calcular exactamente cuántas Mezclas Explosivas necesitas antes de gastar Alcohol y Polvo Alquímico.'
   },
   {
     id: 'bomb',
-    name: 'Bomba de Pólvora',
-    nameEn: 'Gunpowder Bomb',
+    name: 'Bomba Nórdica',
+    nameEn: 'Nord Bomb',
     category: 'rare',
     icon: '💣',
     priority: 'high_value',
-    summary: 'Herramienta principal de asedio en Frostborn para destruir Muros y Puertas Nivel 3 (Piedra) durante los raids.',
+    summary: 'El explosivo oficial de asedio endgame (Nvl 88) para derribar Paredes de Hierro (T4: 1 bomba) y Hierro Fortificado (T5: 5 bombas).',
     howToGet: [
-      'Banco de Trabajo (5 Pólvora + 5 Placas de Hierro + 5 Cuerdas + 1 Sujeción Forjada)',
-      'Recompensas raras de eventos o botín de raids'
+      'Crafteo Nvl 88: 2 Lingotes de Oricalco + 10 Mezcla Explosiva + 2 Cuerdas + 5 Lacre + 2 Azufre',
+      'Recompensas muy raras de eventos o botín de raids'
     ],
     uses: [
       {
-        title: 'Derribar Muros Nivel 3 (Piedra)',
-        detail: 'Permite abrir brechas en bases fortificadas con muros de piedra durante la ventana de raid.',
+        title: 'Derribar Paredes T4 (Hierro) y T5',
+        detail: 'Rompe muros T4 (1 Bomba Nórdica) y muros T5 fortificados (5 Bombas Nórdicas).',
         tag: 'raid'
       },
       {
         title: 'Apertura estratégica en Asedios',
-        detail: 'Úsala siempre en puertas o esquinas hacia el núcleo de cofres, nunca en muros de madera (usa Hachas de Saqueador para madera).',
+        detail: 'Nunca la gastes en muros de piedra T3 (usa Mazo/Sledgehammer) ni de madera (usa Hachas); resérvala para hierro T4/T5.',
         tag: 'raid'
       }
     ],
-    proTip: 'Antes de colocar una Bomba, inspecciona con cuidado el nivel del muro y ten Ganzúas listas para abrir los cofres del interior.'
+    proTip: 'Antes de colocar una Bomba Nórdica, inspecciona bien el nivel del muro y ten Ganzúas listas para abrir los cofres del interior.'
   },
   {
     id: 'lockpick',
@@ -1899,24 +1761,19 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
     category: 'metal',
     icon: '🗝️',
     priority: 'keep_always',
-    summary: 'Llave de ladrón para abrir cofres cerrados en raids familiares, sótanos y cofres bloqueados en zonas de farmeo.',
+    summary: 'Llave de ladrón (Distrito Nvl 17) para abrir Cofres Pequeños con cerradura durante raids familiares.',
     howToGet: [
-      'Mesa de Armero / Banco de Trabajo (Piezas Metálicas + Clavos)',
-      'Cofres de zonas amarillas/rojas y bandidos'
+      'Crafteo (Distrito Nvl 17): 4 Lingotes de Hierro + 3 Tiras de Cuero + 3 Escamas de Dragón',
+      'Cofres de zonas amarillas/rojas y eventos'
     ],
     uses: [
       {
-        title: 'Abrir Cofres en Raids',
-        detail: 'Abre cofres de nivel bajo y medio dentro de campamentos enemigos durante un asedio.',
+        title: 'Abrir Cofres Pequeños en Raids',
+        detail: 'Abre cofres pequeños con cerradura dentro de campamentos enemigos durante un asedio.',
         tag: 'raid'
-      },
-      {
-        title: 'Cofres cerrados de mapa y sótanos',
-        detail: 'Permite saquear cofres con candado que contienen mejor botín que los cofres abiertos.',
-        tag: 'dungeon'
       }
     ],
-    proTip: 'Lleva siempre 3-5 Ganzúas Simples en el inventario cuando vayas de raid; de nada sirve romper un muro si no puedes abrir los cofres.'
+    proTip: 'Lleva siempre varias Ganzúas cuando vayas de raid; de nada sirve abrir un muro si luego no puedes desbloquear los cofres.'
   },
   {
     id: 'master_lockpick',
@@ -2322,32 +2179,6 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
       }
     ],
     proTip: 'No la gastes a la ligera: las Runas de Poder son uno de los bienes más escasos del juego.'
-  },
-  {
-    id: 'boat_figurehead',
-    name: 'Mascarón de Proa',
-    nameEn: 'Boat Figurehead',
-    category: 'rare',
-    icon: '🐉',
-    priority: 'high_value',
-    summary: 'Pieza naval única indispensable para ensamblar el Drakkar (Barco) y completar niveles avanzados del Distrito.',
-    howToGet: [
-      'Tesoro de la Costa, Evento del Barco Hundido y Muelle de Drakkars',
-      'Cofres especiales de temporada'
-    ],
-    uses: [
-      {
-        title: 'Construcción del Drakkar',
-        detail: 'Pieza insignia junto al Timón y los Trozos de Vela para habilitar tu barco.',
-        tag: 'base'
-      },
-      {
-        title: 'Avance del Distrito',
-        detail: 'Solicitado en hitos avanzados de Nuevo Heim.',
-        tag: 'district'
-      }
-    ],
-    proTip: 'Apenas consigas uno, colócalo en el plano del Barco o guárdalo en un cofre blindado.'
   },
   {
     id: 'helm',

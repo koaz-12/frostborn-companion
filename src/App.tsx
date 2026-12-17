@@ -69,7 +69,7 @@ export const App: React.FC = () => {
             </span>
           </p>
           <p className="text-[11px] font-mono text-nordic-muted/80">
-            142 Sprites Oficiales • 100% Offline PWA
+            137 Sprites Oficiales • 100% Offline PWA
           </p>
         </div>
       </footer>

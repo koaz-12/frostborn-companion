@@ -59,4 +59,28 @@ describe('Resource Utility Guide Catalog', () => {
       .map((item) => item.id);
     expect(missingGearSprites).toEqual([]);
   });
+
+  it('excludes fictitious Frostborn materials and equipment from catalogs', () => {
+    const obsoleteIds = [
+      'bronze_ingot',
+      'bronze_sword',
+      'silver_ingot',
+      'granite',
+      'gears',
+      'piece_of_sail',
+      'boat_figurehead'
+    ];
+    const materialIds = new Set(Object.keys(KNOWN_MATERIALS));
+    const guideIds = new Set(RESOURCE_GUIDES.map((r) => r.id));
+    const itemIds = new Set((itemsDataRaw.items as ItemDonation[]).map((item) => item.id));
+
+    for (const id of obsoleteIds) {
+      expect(materialIds.has(id)).toBe(false);
+      expect(guideIds.has(id)).toBe(false);
+      expect(itemIds.has(id)).toBe(false);
+    }
+
+    expect(guideIds.has('orichalcum_ore')).toBe(true);
+    expect(guideIds.has('orichalcum_ingot')).toBe(true);
+  });
 });

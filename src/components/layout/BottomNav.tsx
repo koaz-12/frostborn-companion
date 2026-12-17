@@ -12,7 +12,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, setActiveTab })
     { id: 'altar', label: 'Altar', spriteId: 'mastery_points', fallback: '⚔️' },
     { id: 'family', label: 'Familia', spriteId: 'strong_shield_sword', fallback: '🏰' },
     { id: 'guides', label: 'Guías', spriteId: 'rune_of_power', fallback: '📖' },
-    { id: 'tools', label: 'Ajustes', spriteId: 'gears', fallback: '⚙️' }
+    { id: 'tools', label: 'Ajustes', spriteId: 'pliers', fallback: '⚙️' }
   ];
 
   return (

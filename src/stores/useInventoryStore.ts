@@ -54,9 +54,7 @@ export const useInventoryStore = create<AppStoreState>()(
         planks: 0,
         stone_blocks: 0,
         copper_ingot: 0,
-        bronze_ingot: 0,
         nails: 0,
-        gears: 0,
         influencePoints: 0
       },
 

@@ -17,37 +17,37 @@ interface RaidTargetDef {
 
 const RAID_TARGETS: RaidTargetDef[] = [
   {
-    id: 'wall_t2',
-    name: 'Pared / Puerta T2 (Piedra)',
-    category: 'wall',
-    hp: '500 HP',
-    icon: '🧱',
-    bombsNeeded: 1,
-    lockpicksNeeded: 0,
-    masterLockpicksNeeded: 0,
-    desc: '1 Bomba de Pólvora o 1 Hacha de Hierro'
-  },
-  {
     id: 'wall_t3',
-    name: 'Pared / Puerta T3 (Hierro)',
+    name: 'Pared / Puerta T3 (Piedra)',
     category: 'wall',
-    hp: '1,500 HP',
-    icon: '⛓️',
-    bombsNeeded: 2,
+    hp: 'Mazo / T3',
+    icon: '🧱',
+    bombsNeeded: 0,
     lockpicksNeeded: 0,
     masterLockpicksNeeded: 0,
-    desc: '2 Bombas de Pólvora'
+    desc: 'Se derriba con Mazo (Sledgehammer); no consume Bombas Nórdicas'
   },
   {
     id: 'wall_t4',
-    name: 'Pared / Puerta T4 (Acero)',
+    name: 'Pared / Puerta T4 (Hierro)',
     category: 'wall',
-    hp: '4,000 HP',
-    icon: '🛡️',
-    bombsNeeded: 4,
+    hp: '1 Bomba',
+    icon: '⛓️',
+    bombsNeeded: 1,
     lockpicksNeeded: 0,
     masterLockpicksNeeded: 0,
-    desc: '4 Bombas de Pólvora de alto impacto'
+    desc: '1 Bomba Nórdica por muro o puerta de Hierro'
+  },
+  {
+    id: 'wall_t5',
+    name: 'Pared T5 (Hierro Fortificado)',
+    category: 'wall',
+    hp: '5 Bombas',
+    icon: '🛡️',
+    bombsNeeded: 5,
+    lockpicksNeeded: 0,
+    masterLockpicksNeeded: 0,
+    desc: '5 Bombas Nórdicas de alto impacto'
   },
   {
     id: 'chest_locked',
@@ -73,12 +73,13 @@ const RAID_TARGETS: RaidTargetDef[] = [
   }
 ];
 
-// Coste por cada Bomba de Pólvora
+// Coste por cada Bomba Nórdica (Receta oficial Nvl 88)
 const BOMB_CRAFT_COST: Record<string, number> = {
-  gunpowder: 5,
-  iron_plate: 5,
-  rope: 5,
-  forged_fasteners: 1
+  orichalcum_ingot: 2,
+  gunpowder: 10,
+  rope: 2,
+  sealing_wax: 5,
+  sulphur: 2
 };
 
 export const RaidCalculator: React.FC = () => {
@@ -148,7 +149,7 @@ export const RaidCalculator: React.FC = () => {
     });
     text += `━━━━━━━━━━━━━━━━━━━━━\n`;
     text += `🧨 *EXPLOSIVOS & HERRAMIENTAS TOTALES:*\n`;
-    if (totalBombs > 0) text += `💣 Bombas de Pólvora: ${totalBombs} un.\n`;
+    if (totalBombs > 0) text += `💣 Bombas Nórdicas: ${totalBombs} un.\n`;
     if (totalLockpicks > 0) text += `🗝️ Ganzúas Simples: ${totalLockpicks} un.\n`;
     if (totalMasterLockpicks > 0) text += `🔑 Ganzúas Maestras: ${totalMasterLockpicks} un.\n`;
 
@@ -289,10 +290,10 @@ export const RaidCalculator: React.FC = () => {
           <div className="space-y-3">
             <div className="bg-nordic-card/80 border border-nordic-blood/30 rounded-xl p-3 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <ItemIcon id="bomb" fallbackEmoji="💣" name="Bomba de Pólvora" size="md" />
+                <ItemIcon id="bomb" fallbackEmoji="💣" name="Bomba Nórdica" size="md" />
                 <div>
-                  <div className="font-semibold text-xs text-nordic-text">Bombas de Pólvora</div>
-                  <div className="text-[10px] text-nordic-muted">Para romper paredes de T2 a T4</div>
+                  <div className="font-semibold text-xs text-nordic-text">Bombas Nórdicas</div>
+                  <div className="text-[10px] text-nordic-muted">Para romper paredes T4 (1) y T5 (5)</div>
                 </div>
               </div>
               <div className="text-right">
