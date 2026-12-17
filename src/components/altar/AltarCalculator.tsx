@@ -22,7 +22,9 @@ import {
   Info,
   Target,
   Scale,
-  BookOpen
+  BookOpen,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 
 const itemsData = itemsDataRaw.items as ItemDonation[];
@@ -58,11 +60,13 @@ export const AltarCalculator: React.FC = () => {
 
   // Local state for durability in inverse mode (default 100%)
   const [inverseDurability, setInverseDurability] = useState<number>(100);
+  const [visiblePlanCount, setVisiblePlanCount] = useState<number>(8);
 
-  // Catalog search & filter state
+  // Catalog search, filter & pagination state
   const [catalogSearch, setCatalogSearch] = useState('');
   const [catalogRarityFilter, setCatalogRarityFilter] = useState<string>('all');
   const [catalogTypeFilter, setCatalogTypeFilter] = useState<string>('all');
+  const [catalogPage, setCatalogPage] = useState<number>(1);
 
   // Selected class data
   const currentClassData = classesData.find(c => c.id === altarSelectedClass) || classesData[0];
@@ -327,7 +331,7 @@ export const AltarCalculator: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {recommendedPlans.map((plan) => {
+              {recommendedPlans.slice(0, visiblePlanCount).map((plan) => {
                 const isTop = plan.efficiencyRating === 'top';
                 const isHigh = plan.efficiencyRating === 'high';
                 const isLow = plan.efficiencyRating === 'low';
@@ -426,6 +430,29 @@ export const AltarCalculator: React.FC = () => {
                 );
               })}
             </div>
+
+            {recommendedPlans.length > 8 && (
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                {visiblePlanCount < recommendedPlans.length && (
+                  <button
+                    type="button"
+                    onClick={() => setVisiblePlanCount((c) => Math.min(recommendedPlans.length, c + 10))}
+                    className="px-4 py-2 rounded-xl bg-nordic-surface hover:bg-nordic-card border border-nordic-gold/40 text-xs font-semibold text-nordic-gold transition-colors"
+                  >
+                    Ver más opciones ({recommendedPlans.length - visiblePlanCount} restantes)
+                  </button>
+                )}
+                {visiblePlanCount > 8 && (
+                  <button
+                    type="button"
+                    onClick={() => setVisiblePlanCount(8)}
+                    className="px-3.5 py-2 rounded-xl bg-nordic-card hover:bg-nordic-border border border-nordic-border text-xs font-medium text-nordic-muted hover:text-nordic-text transition-colors"
+                  >
+                    Mostrar solo Top 8
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -604,14 +631,20 @@ export const AltarCalculator: React.FC = () => {
                 type="text"
                 placeholder="Buscar arma o armadura..."
                 value={catalogSearch}
-                onChange={(e) => setCatalogSearch(e.target.value)}
+                onChange={(e) => {
+                  setCatalogSearch(e.target.value);
+                  setCatalogPage(1);
+                }}
                 className="w-full bg-nordic-card border border-nordic-border rounded-xl pl-9 pr-3 py-2 text-sm text-nordic-text focus:outline-none focus:border-nordic-gold"
               />
             </div>
 
             <select
               value={catalogRarityFilter}
-              onChange={(e) => setCatalogRarityFilter(e.target.value)}
+              onChange={(e) => {
+                setCatalogRarityFilter(e.target.value);
+                setCatalogPage(1);
+              }}
               aria-label="Filtrar por rareza"
               className="bg-nordic-card border border-nordic-border rounded-xl px-3 py-2 text-sm text-nordic-text focus:outline-none focus:border-nordic-gold"
             >
@@ -625,7 +658,10 @@ export const AltarCalculator: React.FC = () => {
 
             <select
               value={catalogTypeFilter}
-              onChange={(e) => setCatalogTypeFilter(e.target.value)}
+              onChange={(e) => {
+                setCatalogTypeFilter(e.target.value);
+                setCatalogPage(1);
+              }}
               aria-label="Filtrar por tipo"
               className="bg-nordic-card border border-nordic-border rounded-xl px-3 py-2 text-sm text-nordic-text focus:outline-none focus:border-nordic-gold"
             >
@@ -637,70 +673,143 @@ export const AltarCalculator: React.FC = () => {
             </select>
           </div>
 
-          {/* Tabla de ítems */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {filteredCatalogItems.map((item) => {
-              const rarityStyle = RARITY_COLORS[item.rarity as Rarity] || RARITY_COLORS.common;
+          {/* Paginación del catálogo (12 por página) */}
+          {(() => {
+            const pageSize = 12;
+            const totalCatalogPages = Math.max(1, Math.ceil(filteredCatalogItems.length / pageSize));
+            const safeCatalogPage = Math.min(catalogPage, totalCatalogPages);
+            const pagedItems = filteredCatalogItems.slice(
+              (safeCatalogPage - 1) * pageSize,
+              safeCatalogPage * pageSize
+            );
 
-              return (
-                <div
-                  key={item.id}
-                  className="bg-nordic-surface rounded-xl border border-nordic-border p-4 flex flex-col justify-between"
-                >
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <div className="flex items-center gap-3">
-                      <ItemSlot
-                        id={item.id}
-                        fallbackEmoji={item.icon || '⚔️'}
-                        name={item.name}
-                        size="md"
-                        tone={item.rarity}
-                      />
-                      <div>
-                        <h4 className="font-bold text-sm text-nordic-text">{item.name}</h4>
-                        <span className={`text-[10px] px-2 py-0.5 rounded font-semibold uppercase ${rarityStyle.badge}`}>
-                          {item.rarity}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <span className="font-runic font-bold text-base text-nordic-gold flex items-center justify-end gap-1">
-                        <ItemIcon id="mastery_points" fallbackEmoji="🔥" size="sm" />
-                        <span>{item.masteryPoints} pts</span>
+            return (
+              <>
+                <div className="flex items-center justify-between text-xs text-nordic-muted px-1">
+                  <span>
+                    Mostrando <strong className="text-nordic-text">{pagedItems.length}</strong> de{' '}
+                    {filteredCatalogItems.length} ítems
+                  </span>
+                  {totalCatalogPages > 1 && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setCatalogPage(Math.max(1, safeCatalogPage - 1))}
+                        disabled={safeCatalogPage <= 1}
+                        className="p-1.5 rounded-lg bg-nordic-surface border border-nordic-border text-nordic-text disabled:opacity-35 hover:border-nordic-gold/60"
+                        aria-label="Página anterior del catálogo"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="font-mono text-[11px] font-bold text-nordic-gold px-1">
+                        {safeCatalogPage} / {totalCatalogPages}
                       </span>
-                      <span className="text-[10px] text-nordic-muted">
-                        Dur: {item.maxDurability}
-                      </span>
-                    </div>
-                  </div>
-
-                  {item.notes && (
-                    <p className="text-xs text-nordic-muted my-2">
-                      {item.notes}
-                    </p>
-                  )}
-
-                  {item.craftRecipe && (
-                    <div className="pt-2 border-t border-nordic-border/60 flex flex-wrap gap-1.5 mt-auto">
-                      {Object.entries(item.craftRecipe).map(([mId, qty]) => {
-                        const { name, icon } = getMaterialInfo(mId);
-                        return (
-                          <span
-                            key={mId}
-                            className="text-[11px] font-mono text-nordic-muted bg-nordic-card px-2 py-0.5 rounded border border-nordic-border flex items-center gap-1"
-                          >
-                            <ItemIcon id={mId} fallbackEmoji={icon} name={name} size="sm" />
-                            <span>{name}: {qty}</span>
-                          </span>
-                        );
-                      })}
+                      <button
+                        type="button"
+                        onClick={() => setCatalogPage(Math.min(totalCatalogPages, safeCatalogPage + 1))}
+                        disabled={safeCatalogPage >= totalCatalogPages}
+                        className="p-1.5 rounded-lg bg-nordic-surface border border-nordic-border text-nordic-text disabled:opacity-35 hover:border-nordic-gold/60"
+                        aria-label="Página siguiente del catálogo"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   )}
                 </div>
-              );
-            })}
-          </div>
+
+                {/* Tabla de ítems */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {pagedItems.map((item) => {
+                    const rarityStyle = RARITY_COLORS[item.rarity as Rarity] || RARITY_COLORS.common;
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="bg-nordic-surface rounded-xl border border-nordic-border p-4 flex flex-col justify-between"
+                      >
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                          <div className="flex items-center gap-3">
+                            <ItemSlot
+                              id={item.id}
+                              fallbackEmoji={item.icon || '⚔️'}
+                              name={item.name}
+                              size="md"
+                              tone={item.rarity}
+                            />
+                            <div>
+                              <h4 className="font-bold text-sm text-nordic-text">{item.name}</h4>
+                              <span className={`text-[10px] px-2 py-0.5 rounded font-semibold uppercase ${rarityStyle.badge}`}>
+                                {item.rarity}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="text-right">
+                            <span className="font-runic font-bold text-base text-nordic-gold flex items-center justify-end gap-1">
+                              <ItemIcon id="mastery_points" fallbackEmoji="🔥" size="sm" />
+                              <span>{item.masteryPoints} pts</span>
+                            </span>
+                            <span className="text-[10px] text-nordic-muted">
+                              Dur: {item.maxDurability}
+                            </span>
+                          </div>
+                        </div>
+
+                        {item.notes && (
+                          <p className="text-xs text-nordic-muted my-2">
+                            {item.notes}
+                          </p>
+                        )}
+
+                        {item.craftRecipe && (
+                          <div className="pt-2 border-t border-nordic-border/60 flex flex-wrap gap-1.5 mt-auto">
+                            {Object.entries(item.craftRecipe).map(([mId, qty]) => {
+                              const { name, icon } = getMaterialInfo(mId);
+                              return (
+                                <span
+                                  key={mId}
+                                  className="text-[11px] font-mono text-nordic-muted bg-nordic-card px-2 py-0.5 rounded border border-nordic-border flex items-center gap-1"
+                                >
+                                  <ItemIcon id={mId} fallbackEmoji={icon} name={name} size="sm" />
+                                  <span>{name}: {qty}</span>
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {totalCatalogPages > 1 && (
+                  <div className="flex items-center justify-center gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setCatalogPage(Math.max(1, safeCatalogPage - 1))}
+                      disabled={safeCatalogPage <= 1}
+                      className="px-3 py-1.5 rounded-xl bg-nordic-surface border border-nordic-border text-xs font-semibold text-nordic-text disabled:opacity-35 hover:border-nordic-gold/60 flex items-center gap-1"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span>Anterior</span>
+                    </button>
+                    <span className="font-mono text-xs font-bold text-nordic-gold px-2">
+                      {safeCatalogPage} / {totalCatalogPages}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCatalogPage(Math.min(totalCatalogPages, safeCatalogPage + 1))}
+                      disabled={safeCatalogPage >= totalCatalogPages}
+                      className="px-3 py-1.5 rounded-xl bg-nordic-surface border border-nordic-border text-xs font-semibold text-nordic-text disabled:opacity-35 hover:border-nordic-gold/60 flex items-center gap-1"
+                    >
+                      <span>Siguiente</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
     </div>

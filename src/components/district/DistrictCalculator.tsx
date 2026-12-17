@@ -52,6 +52,7 @@ export const DistrictCalculator: React.FC = () => {
   const [materialCategory, setMaterialCategory] = useState<'all' | 'wood' | 'stone' | 'metal' | 'cloth' | 'rare'>('all');
   const [unlockFilter, setUnlockFilter] = useState<'all' | 'milestones' | 'doors'>('milestones');
   const [inspectedLevel, setInspectedLevel] = useState<number>(districtCurrentLevel + 1);
+  const [visibleLevelsLimit, setVisibleLevelsLimit] = useState<number>(12);
   const [showInfluenceModal, setShowInfluenceModal] = useState(false);
   const inspectorRef = useRef<HTMLDivElement>(null);
 
@@ -938,7 +939,7 @@ export const DistrictCalculator: React.FC = () => {
 
             <div className="space-y-2.5">
               {Array.from(
-                { length: districtTargetLevel - districtCurrentLevel },
+                { length: Math.min(visibleLevelsLimit, Math.max(0, districtTargetLevel - districtCurrentLevel)) },
                 (_, i) => districtCurrentLevel + 1 + i
               ).map((lvlNumber) => {
                 const lvlData = districtsData.find(d => d.level === lvlNumber);
@@ -1059,6 +1060,29 @@ export const DistrictCalculator: React.FC = () => {
                 );
               })}
             </div>
+
+            {districtTargetLevel - districtCurrentLevel > 12 && (
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                {visibleLevelsLimit < districtTargetLevel - districtCurrentLevel && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLevelsLimit((prev) => prev + 15)}
+                    className="px-4 py-2 rounded-xl bg-nordic-surface hover:bg-nordic-card border border-nordic-gold/40 text-xs font-semibold text-nordic-gold transition-colors"
+                  >
+                    Ver 15 niveles más ({districtTargetLevel - districtCurrentLevel - visibleLevelsLimit} restantes)
+                  </button>
+                )}
+                {visibleLevelsLimit > 12 && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLevelsLimit(12)}
+                    className="px-3.5 py-2 rounded-xl bg-nordic-card hover:bg-nordic-border border border-nordic-border text-xs font-medium text-nordic-muted hover:text-nordic-text transition-colors"
+                  >
+                    Mostrar solo 12
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

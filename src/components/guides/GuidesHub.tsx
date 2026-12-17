@@ -93,23 +93,23 @@ export const GuidesHub: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="nordic-hero p-5 sm:p-6">
+      <div className="nordic-hero p-4 sm:p-5">
         <div className="absolute -right-12 -top-12 w-72 h-72 bg-nordic-ice/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <ItemSlot id="rune_of_power" fallbackEmoji="📖" name="Guías Nórdicas" size="lg" tone="rare" />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <ItemSlot id="rune_of_power" fallbackEmoji="📖" name="Guías Nórdicas" size="md" tone="rare" />
             <div>
-              <h1 className="text-xl sm:text-3xl font-runic font-bold text-nordic-text leading-tight">
+              <h1 className="text-lg sm:text-2xl font-runic font-bold text-nordic-text leading-tight">
                 Guías & Enciclopedia Nórdica
               </h1>
-              <p className="text-xs sm:text-sm text-nordic-muted max-w-2xl mt-1">
-                Utilidades y crafteos de Puntos de Maestría por recurso, tácticas del Sanctum de Odín, 20 tumbas, builds de clases y PvP.
+              <p className="text-xs text-nordic-muted max-w-2xl mt-0.5 line-clamp-2 sm:line-clamp-none">
+                Utilidades y crafteos de Puntos de Maestría por recurso, Sanctum de Odín, 20 tumbas, builds y PvP.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start md:self-center">
-            <span className="px-3 py-2 rounded-xl bg-nordic-surface/90 border border-nordic-ice/40 text-nordic-ice text-xs font-mono font-bold flex items-center gap-1.5">
+          <div className="hidden md:flex items-center gap-2">
+            <span className="px-3 py-1.5 rounded-xl bg-nordic-surface/90 border border-nordic-ice/40 text-nordic-ice text-xs font-mono font-bold flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5" />
               Base de Conocimiento
             </span>
