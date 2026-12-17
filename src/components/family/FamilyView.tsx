@@ -10,11 +10,15 @@ import {
   Castle,
   Users,
   Package,
-  Clock
+  Clock,
+  Box
 } from 'lucide-react';
 import { ItemIcon, ItemSlot } from '../common/ItemIcon';
 import { WallCostCalculator } from './WallCostCalculator';
 import { RaidCalculator } from './RaidCalculator';
+import { BaseDesigner } from './BaseDesigner';
+import { useBaseDesignerStore } from '../../stores/useBaseDesignerStore';
+import { BaseTemplateId } from '../../types/baseDesigner';
 
 export const FamilyView: React.FC = () => {
   const {
@@ -30,7 +34,8 @@ export const FamilyView: React.FC = () => {
     clearShield
   } = useFamilyStore();
 
-  const [activeTab, setActiveTab] = useState<'layouts' | 'walls' | 'raids' | 'roles' | 'chests' | 'shield'>('layouts');
+  const loadTemplateIntoActive = useBaseDesignerStore((s) => s.loadTemplateIntoActive);
+  const [activeTab, setActiveTab] = useState<'designer' | 'layouts' | 'walls' | 'raids' | 'roles' | 'chests' | 'shield'>('designer');
   const [editingName, setEditingName] = useState(false);
   const [tempName, setTempName] = useState(familyName);
   const [timeLeftStr, setTimeLeftStr] = useState<string>('');
@@ -146,6 +151,18 @@ export const FamilyView: React.FC = () => {
       {/* Main Category Sub-Tabs */}
       <div className="flex overflow-x-auto gap-1.5 p-1.5 rounded-2xl nordic-tab-rail scrollbar-none">
         <button
+          onClick={() => setActiveTab('designer')}
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
+            activeTab === 'designer'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
+          }`}
+        >
+          <Box className="w-4 h-4" />
+          <span>Diseñador 3D</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('layouts')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeTab === 'layouts'
@@ -219,6 +236,11 @@ export const FamilyView: React.FC = () => {
       </div>
 
       {/* ========================================================================= */}
+      {/* SUBTAB 0: DISEÑADOR DE BASE INTERACTIVO ESTILO FROSTBORN                   */}
+      {/* ========================================================================= */}
+      {activeTab === 'designer' && <BaseDesigner />}
+
+      {/* ========================================================================= */}
       {/* SUBTAB 1: PLANTILLAS Y PLANOS DE BASE                                     */}
       {/* ========================================================================= */}
       {activeTab === 'layouts' && (
@@ -278,10 +300,20 @@ export const FamilyView: React.FC = () => {
                 </h2>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="px-3 py-1 rounded-xl bg-nordic-card text-nordic-muted text-xs border border-nordic-border font-mono">
                   Base de 4 Parcelas
                 </span>
+                <button
+                  onClick={() => {
+                    loadTemplateIntoActive(currentLayout.id as BaseTemplateId, 'official_16');
+                    setActiveTab('designer');
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-nordic-gold text-black font-bold text-xs flex items-center gap-1.5 hover:bg-nordic-gold/90 transition-colors shadow-sm"
+                >
+                  <Box className="w-3.5 h-3.5" />
+                  <span>Abrir en Diseñador 3D</span>
+                </button>
               </div>
             </div>
 
