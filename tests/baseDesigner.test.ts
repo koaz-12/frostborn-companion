@@ -84,10 +84,17 @@ describe('Frostborn Base Designer Catalog & Geometry', () => {
     }
   });
 
-  it('uses only valid KNOWN_MATERIALS keys and existing PNG sprites across tiers and furniture', () => {
+  it('uses only valid KNOWN_MATERIALS keys and existing PNG sprites across tiers, structures and furniture', () => {
     const itemsDir = path.resolve(process.cwd(), 'public/items');
+    const structuresDir = path.resolve(process.cwd(), 'public/structures');
 
-    for (const tierMeta of Object.values(TIER_META)) {
+    for (const tier of [1, 2, 3, 4] as const) {
+      const tierMeta = TIER_META[tier];
+      for (const prefix of ['floor', 'wall', 'wall_low', 'door', 'window']) {
+        const filePath = path.join(structuresDir, `${prefix}_${tier}.png`);
+        expect(fs.existsSync(filePath)).toBe(true);
+        expect(fs.statSync(filePath).size).toBeGreaterThan(500);
+      }
       for (const matId of Object.keys(tierMeta.wallCost)) {
         expect(KNOWN_MATERIALS[matId]).toBeDefined();
       }
@@ -98,6 +105,9 @@ describe('Frostborn Base Designer Catalog & Geometry', () => {
 
     for (const item of FURNITURE_CATALOG) {
       expect(fs.existsSync(path.join(itemsDir, `${item.spriteId}.png`))).toBe(true);
+      const furnPath = path.join(structuresDir, `furn_${item.id}.png`);
+      expect(fs.existsSync(furnPath)).toBe(true);
+      expect(fs.statSync(furnPath).size).toBeGreaterThan(500);
       for (const matId of Object.keys(item.costs)) {
         expect(KNOWN_MATERIALS[matId]).toBeDefined();
       }
@@ -115,8 +125,11 @@ describe('Frostborn Base Designer Catalog & Geometry', () => {
     }
   });
 
-  it('round-trips encodeBaseLayout and decodeBaseLayout cleanly and rejects invalid input', () => {
+  it('round-trips encodeBaseLayout and decodeBaseLayout cleanly including furnitureFlip and rejects invalid input', () => {
     const original = buildBaseTemplate('shared-bank-hub', 'official_16', 'Fortaleza Nórdica Ñ');
+    const firstFurnKey = Object.keys(original.furniture)[0];
+    original.furnitureFlip = { [firstFurnKey]: true, '99,99': true };
+
     const code = encodeBaseLayout(original);
     expect(code.startsWith('FBBASE1:')).toBe(true);
 
@@ -129,6 +142,7 @@ describe('Frostborn Base Designer Catalog & Geometry', () => {
     expect(decoded!.hWalls).toEqual(original.hWalls);
     expect(decoded!.vWalls).toEqual(original.vWalls);
     expect(decoded!.furniture).toEqual(original.furniture);
+    expect(decoded!.furnitureFlip).toEqual({ [firstFurnKey]: true });
 
     expect(decodeBaseLayout('')).toBeNull();
     expect(decodeBaseLayout('not-valid-base64-!!!')).toBeNull();

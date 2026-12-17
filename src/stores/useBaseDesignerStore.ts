@@ -11,7 +11,8 @@ function cloneLayout(layout: BaseLayoutData): BaseLayoutData {
     floors: { ...layout.floors },
     hWalls: Object.fromEntries(Object.entries(layout.hWalls).map(([k, v]) => [k, { ...v }])),
     vWalls: Object.fromEntries(Object.entries(layout.vWalls).map(([k, v]) => [k, { ...v }])),
-    furniture: { ...layout.furniture }
+    furniture: { ...layout.furniture },
+    furnitureFlip: layout.furnitureFlip ? { ...layout.furnitureFlip } : {}
   };
 }
 

@@ -10,7 +10,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'robots.txt', 'items/*.png'],
+      includeAssets: ['favicon.svg', 'robots.txt', 'items/*.png', 'structures/*.png'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
         skipWaiting: true,

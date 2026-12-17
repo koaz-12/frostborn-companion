@@ -4,12 +4,14 @@ import {
   CameraRotation,
   EdgePiece,
   FurnitureId,
+  StructureTier,
   ViewMode,
   WallDisplayMode
 } from '../../types/baseDesigner';
 import {
   calculateBaseStats,
   FURNITURE_BY_ID,
+  FURNITURE_CATALOG,
   parseTileKey,
   TIER_META
 } from '../../data/baseDesignerCatalog';
@@ -21,6 +23,7 @@ export interface CameraState {
   rotation: CameraRotation;
   viewMode: ViewMode;
   wallDisplay: WallDisplayMode;
+  showGrid?: boolean;
 }
 
 export type HoverTarget =
@@ -144,11 +147,60 @@ export function unrotateEdge(
 }
 
 // ============================================================================
+// Official Structure Sprite Loader & Cache
+// ============================================================================
+
+const spriteCache = new Map<string, HTMLImageElement | 'loading' | 'error'>();
+const spriteListeners = new Set<() => void>();
+
+export function subscribeStructureSprites(cb: () => void): () => void {
+  spriteListeners.add(cb);
+  return () => {
+    spriteListeners.delete(cb);
+  };
+}
+
+function getStructureSprite(src: string): HTMLImageElement | null {
+  if (typeof Image === 'undefined') return null;
+  const cached = spriteCache.get(src);
+  if (cached && cached !== 'loading' && cached !== 'error') {
+    return cached.complete && cached.naturalWidth > 0 ? cached : null;
+  }
+  if (cached === 'loading' || cached === 'error') return null;
+
+  const img = new Image();
+  spriteCache.set(src, 'loading');
+  img.onload = () => {
+    spriteCache.set(src, img);
+    spriteListeners.forEach((cb) => cb());
+  };
+  img.onerror = () => {
+    spriteCache.set(src, 'error');
+  };
+  img.src = src;
+  return null;
+}
+
+export function preloadStructureSprites() {
+  if (typeof Image === 'undefined') return;
+  for (const tier of [1, 2, 3, 4] as StructureTier[]) {
+    getStructureSprite(`./structures/floor_${tier}.png`);
+    getStructureSprite(`./structures/wall_${tier}.png`);
+    getStructureSprite(`./structures/wall_low_${tier}.png`);
+    getStructureSprite(`./structures/door_${tier}.png`);
+    getStructureSprite(`./structures/window_${tier}.png`);
+  }
+  for (const item of FURNITURE_CATALOG) {
+    getStructureSprite(item.structureSprite);
+  }
+}
+
+// ============================================================================
 // Geometry Projection & Hit Testing
 // ============================================================================
 
-const BASE_ISO_TILE_W = 52;
-const BASE_ISO_TILE_H = 26;
+const BASE_ISO_TILE_W = 58;
+const BASE_ISO_TILE_H = 29;
 const BASE_2D_CELL = 36;
 
 export function getGridOrigin(
@@ -263,40 +315,101 @@ export function pickCanvasTarget(
 }
 
 // ============================================================================
-// Environment & Deterministic Props
+// Hand-Painted Nordic Meadow Texture & Perimeter Props
 // ============================================================================
 
-interface EnvProp {
-  kind: 'tree' | 'rock';
-  vr: number;
-  vc: number;
-  scale: number;
-  variant: number;
-}
+let meadowTileCanvas: HTMLCanvasElement | null = null;
 
 function hash2D(a: number, b: number): number {
   const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453123;
   return n - Math.floor(n);
 }
 
+function getMeadowTile(): HTMLCanvasElement | null {
+  if (meadowTileCanvas) return meadowTileCanvas;
+  if (typeof document === 'undefined') return null;
+
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const g = c.getContext('2d');
+  if (!g) return null;
+
+  // Frostborn olive/mossy forest turf base
+  g.fillStyle = '#3f5123';
+  g.fillRect(0, 0, size, size);
+
+  // Soft mossy patches & dirt wear
+  for (let i = 0; i < 42; i++) {
+    const x = hash2D(i, 1) * size;
+    const y = hash2D(i, 2) * size;
+    const rx = 14 + hash2D(i, 3) * 28;
+    const ry = 8 + hash2D(i, 4) * 14;
+    const palette = ['#485c29', '#37481d', '#4f642e', '#4b4b32'];
+    g.fillStyle = palette[i % palette.length];
+    g.globalAlpha = 0.45;
+    for (const ox of [-size, 0, size]) {
+      for (const oy of [-size, 0, size]) {
+        g.beginPath();
+        g.ellipse(x + ox, y + oy, rx, ry, 0.2, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  }
+  g.globalAlpha = 1;
+
+  // Tiny Frostborn grass blades
+  g.strokeStyle = '#5f7736';
+  g.lineWidth = 1.1;
+  for (let i = 0; i < 85; i++) {
+    const x = hash2D(i + 50, 7) * size;
+    const y = hash2D(i + 50, 9) * size;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x - 2, y - 4);
+    g.moveTo(x + 2, y);
+    g.lineTo(x + 4, y - 3.5);
+    g.stroke();
+  }
+
+  // Tiny northern wildflowers & pebbles
+  for (let i = 0; i < 20; i++) {
+    const x = hash2D(i + 150, 11) * size;
+    const y = hash2D(i + 150, 13) * size;
+    g.fillStyle = i % 3 === 0 ? '#d8c25a' : i % 3 === 1 ? '#9d8ec9' : '#6c7268';
+    g.beginPath();
+    g.arc(x, y, i % 3 === 2 ? 1.8 : 1.4, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  meadowTileCanvas = c;
+  return c;
+}
+
+interface EnvProp {
+  kind: 'tree' | 'rock';
+  vr: number;
+  vc: number;
+  scale: number;
+}
+
 function getPerimeterProps(size: number): EnvProp[] {
   const props: EnvProp[] = [];
-  const margin = 3;
+  const margin = 4;
   for (let r = -margin; r < size + margin; r++) {
     for (let c = -margin; c < size + margin; c++) {
-      // Leave buildable grid & South entrance path clear
-      const insideGrid = r >= -0.2 && r < size + 0.2 && c >= -0.2 && c < size + 0.2;
-      const inEntrancePath = r >= size && Math.abs(c - size / 2) < 1.6;
+      const insideGrid = r >= -0.35 && r < size + 0.35 && c >= -0.35 && c < size + 0.35;
+      const inEntrancePath = r >= size && Math.abs(c - size / 2) < 1.8;
       if (insideGrid || inEntrancePath) continue;
 
       const h = hash2D(r + 17, c + 31);
-      if (h > 0.72) {
+      if (h > 0.7) {
         props.push({
-          kind: h > 0.8 ? 'tree' : 'rock',
+          kind: h > 0.79 ? 'tree' : 'rock',
           vr: r + 0.5 + (hash2D(r, c) - 0.5) * 0.35,
           vc: c + 0.5 + (hash2D(c, r) - 0.5) * 0.35,
-          scale: 0.78 + hash2D(r * 2, c * 3) * 0.45,
-          variant: Math.floor(h * 10) % 3
+          scale: 0.85 + hash2D(r * 2, c * 3) * 0.5
         });
       }
     }
@@ -305,7 +418,7 @@ function getPerimeterProps(size: number): EnvProp[] {
 }
 
 // ============================================================================
-// Isometric Drawing Primitives
+// Isometric Drawing Primitives & Sprites
 // ============================================================================
 
 function drawDiamond(
@@ -329,80 +442,39 @@ function drawDiamond(
   ctx.closePath();
 }
 
-function drawIsoBox(
+function drawIsoFloorTile(
   ctx: CanvasRenderingContext2D,
-  vr1: number,
-  vc1: number,
-  vr2: number,
-  vc2: number,
-  heightPx: number,
-  topColor: string,
-  leftColor: string,
-  rightColor: string,
+  rr: number,
+  rc: number,
+  r: number,
+  c: number,
+  tier: StructureTier,
   originX: number,
   originY: number,
   tileW: number,
-  tileH: number,
-  strokeColor?: string,
-  baseElevationPx = 0
+  tileH: number
 ) {
-  const [tx, ty0] = isoToScreen(vr1, vc1, originX, originY, tileW, tileH);
-  const [rx, ry0] = isoToScreen(vr1, vc2, originX, originY, tileW, tileH);
-  const [bx, by0] = isoToScreen(vr2, vc2, originX, originY, tileW, tileH);
-  const [lx, ly0] = isoToScreen(vr2, vc1, originX, originY, tileW, tileH);
-
-  const ty = ty0 - baseElevationPx;
-  const ry = ry0 - baseElevationPx;
-  const by = by0 - baseElevationPx;
-  const ly = ly0 - baseElevationPx;
-
-  // Left face (SW)
-  ctx.beginPath();
-  ctx.moveTo(lx, ly - heightPx);
-  ctx.lineTo(bx, by - heightPx);
-  ctx.lineTo(bx, by);
-  ctx.lineTo(lx, ly);
-  ctx.closePath();
-  ctx.fillStyle = leftColor;
-  ctx.fill();
-  if (strokeColor) {
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
+  const sprite = getStructureSprite(TIER_META[tier].floorSprite);
+  if (sprite) {
+    const [tx, ty] = isoToScreen(rr, rc, originX, originY, tileW, tileH);
+    const s = tileW / 156;
+    const dw = 160 * s + 2.2;
+    const dh = 90 * s + 1.5;
+    ctx.drawImage(sprite, tx - dw / 2, ty - 2 * s - 0.6, dw, dh);
+    return;
   }
 
-  // Right face (SE)
-  ctx.beginPath();
-  ctx.moveTo(bx, by - heightPx);
-  ctx.lineTo(rx, ry - heightPx);
-  ctx.lineTo(rx, ry);
-  ctx.lineTo(bx, by);
-  ctx.closePath();
-  ctx.fillStyle = rightColor;
+  // Vector fallback while loading / Node environment
+  const meta = TIER_META[tier];
+  drawDiamond(ctx, rr, rc, originX, originY, tileW, tileH);
+  ctx.fillStyle = (r + c) % 2 === 0 ? meta.floorLight : meta.floorDark;
   ctx.fill();
-  if (strokeColor) {
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
-  }
-
-  // Top face
-  ctx.beginPath();
-  ctx.moveTo(tx, ty - heightPx);
-  ctx.lineTo(rx, ry - heightPx);
-  ctx.lineTo(bx, by - heightPx);
-  ctx.lineTo(lx, ly - heightPx);
-  ctx.closePath();
-  ctx.fillStyle = topColor;
-  ctx.fill();
-  if (strokeColor) {
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
-  }
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
 }
 
-function drawIsoWallSegment(
+function drawIsoWallSprite(
   ctx: CanvasRenderingContext2D,
   axis: 'h' | 'v',
   rr: number,
@@ -415,234 +487,68 @@ function drawIsoWallSegment(
   tileH: number,
   zoom: number,
   isGhost = false,
-  ghostColor = 'rgba(52, 211, 153, 0.55)'
+  ghostFill = 'rgba(52, 211, 153, 0.55)'
 ) {
-  const tierMeta = TIER_META[piece.tier];
-  const fullH = (wallDisplay === 'low' ? 12 : 34) * zoom;
-  const thick = 0.14;
+  let spriteSrc = TIER_META[piece.tier].wallSprite;
+  if (piece.kind === 'door') spriteSrc = TIER_META[piece.tier].doorSprite;
+  else if (piece.kind === 'window') spriteSrc = TIER_META[piece.tier].windowSprite;
+  else if (wallDisplay === 'low') spriteSrc = `./structures/wall_low_${piece.tier}.png`;
 
-  const vr1 = axis === 'h' ? rr - thick / 2 : rr;
-  const vc1 = axis === 'v' ? rc - thick / 2 : rc;
-  const vr2 = axis === 'h' ? rr + thick / 2 : rr + 1;
-  const vc2 = axis === 'v' ? rc + thick / 2 : rc + 1;
+  const sprite = getStructureSprite(spriteSrc);
+  const [ax, ay] = isoToScreen(rr, rc, originX, originY, tileW, tileH);
+  const [bx, by] = isoToScreen(
+    axis === 'v' ? rr + 1 : rr,
+    axis === 'h' ? rc + 1 : rc,
+    originX,
+    originY,
+    tileW,
+    tileH
+  );
 
-  if (isGhost) {
-    drawIsoBox(
-      ctx,
-      vr1,
-      vc1,
-      vr2,
-      vc2,
-      fullH,
-      ghostColor,
-      ghostColor,
-      ghostColor,
-      originX,
-      originY,
-      tileW,
-      tileH,
-      'rgba(255,255,255,0.8)'
-    );
-    return;
-  }
+  // Soft cast shadow on ground
+  ctx.save();
+  ctx.strokeStyle = isGhost ? ghostFill : 'rgba(0, 0, 0, 0.28)';
+  ctx.lineWidth = (isGhost ? 6 : 7) * zoom;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(ax, ay + 2 * zoom);
+  ctx.lineTo(bx, by + 2 * zoom);
+  ctx.stroke();
+  ctx.restore();
 
-  if (piece.kind === 'wall') {
-    drawIsoBox(
-      ctx,
-      vr1,
-      vc1,
-      vr2,
-      vc2,
-      fullH,
-      tierMeta.wallTop,
-      tierMeta.wallFront,
-      tierMeta.wallSide,
-      originX,
-      originY,
-      tileW,
-      tileH,
-      'rgba(0,0,0,0.45)'
-    );
-
-    // Tier visual detailing on wall face
-    const [p1x, p1y] = isoToScreen(axis === 'h' ? vr2 : rr, axis === 'h' ? rc : vc2, originX, originY, tileW, tileH);
-    const [p2x, p2y] = isoToScreen(axis === 'h' ? vr2 : rr + 1, axis === 'h' ? rc + 1 : vc2, originX, originY, tileW, tileH);
+  if (sprite) {
+    const ws = (tileW / 2) / 128;
+    const dw = 160 * ws;
+    const dh = 192 * ws;
 
     ctx.save();
-    if (piece.tier === 1) {
-      // Palisade log vertical lines + horizontal rope band
-      ctx.strokeStyle = 'rgba(40,22,8,0.6)';
-      ctx.lineWidth = Math.max(1, zoom * 1.1);
-      for (let t = 0.2; t <= 0.85; t += 0.2) {
-        const lx = p1x + (p2x - p1x) * t;
-        const ly = p1y + (p2y - p1y) * t;
-        ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.lineTo(lx, ly - fullH);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = '#d6b37c';
-      ctx.beginPath();
-      ctx.moveTo(p1x, p1y - fullH * 0.55);
-      ctx.lineTo(p2x, p2y - fullH * 0.55);
-      ctx.stroke();
-    } else if (piece.tier === 2) {
-      // Horizontal plank lines + dark cross-beam
-      ctx.strokeStyle = 'rgba(35,20,8,0.55)';
-      ctx.lineWidth = Math.max(1, zoom);
-      [0.33, 0.66].forEach((hRatio) => {
-        ctx.beginPath();
-        ctx.moveTo(p1x, p1y - fullH * hRatio);
-        ctx.lineTo(p2x, p2y - fullH * hRatio);
-        ctx.stroke();
-      });
-    } else if (piece.tier === 3) {
-      // Nordic stone block seams
-      ctx.strokeStyle = 'rgba(20,25,35,0.55)';
-      ctx.lineWidth = Math.max(1, zoom * 0.95);
-      ctx.beginPath();
-      ctx.moveTo(p1x, p1y - fullH * 0.5);
-      ctx.lineTo(p2x, p2y - fullH * 0.5);
-      const mx = (p1x + p2x) / 2;
-      const my = (p1y + p2y) / 2;
-      ctx.moveTo(mx, my);
-      ctx.lineTo(mx, my - fullH * 0.5);
-      ctx.stroke();
-    } else if (piece.tier === 4) {
-      // Iron rivets + metallic highlight trim
-      ctx.strokeStyle = 'rgba(147, 197, 253, 0.35)';
-      ctx.lineWidth = Math.max(1, zoom * 1.1);
-      ctx.beginPath();
-      ctx.moveTo(p1x, p1y - fullH * 0.88);
-      ctx.lineTo(p2x, p2y - fullH * 0.88);
-      ctx.stroke();
-      ctx.fillStyle = '#94a3b8';
-      [0.2, 0.5, 0.8].forEach((t) => {
-        const rx = p1x + (p2x - p1x) * t;
-        const ry = p1y + (p2y - p1y) * t - fullH * 0.5;
-        ctx.beginPath();
-        ctx.arc(rx, ry, Math.max(1, 1.3 * zoom), 0, Math.PI * 2);
-        ctx.fill();
-      });
+    if (isGhost) ctx.globalAlpha = 0.68;
+    if (axis === 'h') {
+      ctx.drawImage(sprite, ax - 16 * ws, ay - 118 * ws, dw, dh);
+    } else {
+      ctx.translate(ax, ay - 118 * ws);
+      ctx.scale(-1, 1);
+      ctx.drawImage(sprite, -16 * ws, 0, dw, dh);
     }
     ctx.restore();
     return;
   }
 
-  if (piece.kind === 'door') {
-    // Left pillar, right pillar, recessed dark doorway + lintel
-    const pLen = 0.22;
-    const doorLeft = axis === 'h' ? [vr1, vc1, vr2, vc1 + pLen] : [vr1, vc1, vr1 + pLen, vc2];
-    const doorRight = axis === 'h' ? [vr1, vc2 - pLen, vr2, vc2] : [vr2 - pLen, vc1, vr2, vc2];
-    const doorMid = axis === 'h' ? [vr1 + 0.02, vc1 + pLen, vr2 - 0.02, vc2 - pLen] : [vr1 + pLen, vc1 + 0.02, vr2 - pLen, vc2 - 0.02];
-
-    // Wooden/metal door leaf slightly recessed
-    drawIsoBox(
-      ctx,
-      doorMid[0],
-      doorMid[1],
-      doorMid[2],
-      doorMid[3],
-      fullH * 0.78,
-      '#4a321f',
-      '#3a2515',
-      '#2a1a0e',
-      originX,
-      originY,
-      tileW,
-      tileH,
-      'rgba(0,0,0,0.4)'
-    );
-    // Pillars
-    drawIsoBox(
-      ctx,
-      doorLeft[0],
-      doorLeft[1],
-      doorLeft[2],
-      doorLeft[3],
-      fullH,
-      tierMeta.wallTop,
-      tierMeta.wallFront,
-      tierMeta.wallSide,
-      originX,
-      originY,
-      tileW,
-      tileH,
-      'rgba(0,0,0,0.45)'
-    );
-    drawIsoBox(
-      ctx,
-      doorRight[0],
-      doorRight[1],
-      doorRight[2],
-      doorRight[3],
-      fullH,
-      tierMeta.wallTop,
-      tierMeta.wallFront,
-      tierMeta.wallSide,
-      originX,
-      originY,
-      tileW,
-      tileH,
-      'rgba(0,0,0,0.45)'
-    );
-    // Lintel bar on top
-    drawIsoBox(
-      ctx,
-      vr1,
-      vc1,
-      vr2,
-      vc2,
-      fullH * 0.22,
-      tierMeta.wallTop,
-      tierMeta.wallFront,
-      tierMeta.wallSide,
-      originX,
-      originY,
-      tileW,
-      tileH,
-      'rgba(0,0,0,0.45)',
-      fullH * 0.78
-    );
-    // Gold/iron door handle dot
-    const [hx, hy] = isoToScreen(
-      axis === 'h' ? vr2 : rr + 0.62,
-      axis === 'h' ? rc + 0.62 : vc2,
-      originX,
-      originY,
-      tileW,
-      tileH
-    );
-    ctx.fillStyle = piece.tier >= 3 ? '#e2e8f0' : '#d4af37';
-    ctx.beginPath();
-    ctx.arc(hx, hy - fullH * 0.36, Math.max(1.3, 1.8 * zoom), 0, Math.PI * 2);
-    ctx.fill();
-    return;
-  }
-
-  // Window: low wall sill + side pillars + top lintel + bars
-  drawIsoBox(
-    ctx,
-    vr1,
-    vc1,
-    vr2,
-    vc2,
-    fullH * 0.36,
-    tierMeta.wallTop,
-    tierMeta.wallFront,
-    tierMeta.wallSide,
-    originX,
-    originY,
-    tileW,
-    tileH,
-    'rgba(0,0,0,0.45)'
-  );
-  const pLen = 0.22;
-  const wLeft = axis === 'h' ? [vr1, vc1, vr2, vc1 + pLen] : [vr1, vc1, vr1 + pLen, vc2];
-  const wRight = axis === 'h' ? [vr1, vc2 - pLen, vr2, vc2] : [vr2 - pLen, vc1, vr2, vc2];
-  drawIsoBox(ctx, wLeft[0], wLeft[1], wLeft[2], wLeft[3], fullH * 0.64, tierMeta.wallTop, tierMeta.wallFront, tierMeta.wallSide, originX, originY, tileW, tileH, 'rgba(0,0,0,0.45)', fullH * 0.36);
-  drawIsoBox(ctx, wRight[0], wRight[1], wRight[2], wRight[3], fullH * 0.64, tierMeta.wallTop, tierMeta.wallFront, tierMeta.wallSide, originX, originY, tileW, tileH, 'rgba(0,0,0,0.45)', fullH * 0.36);
-  drawIsoBox(ctx, vr1, vc1, vr2, vc2, fullH * 0.2, tierMeta.wallTop, tierMeta.wallFront, tierMeta.wallSide, originX, originY, tileW, tileH, 'rgba(0,0,0,0.45)', fullH * 0.8);
+  // Crisp fallback vector wall while sprite downloads
+  const wallH = (wallDisplay === 'low' ? 12 : 34) * zoom;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.lineTo(bx, by - wallH);
+  ctx.lineTo(ax, ay - wallH);
+  ctx.closePath();
+  ctx.fillStyle = isGhost ? ghostFill : TIER_META[piece.tier].wallFront;
+  ctx.fill();
+  ctx.strokeStyle = '#181410';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawIsoFurniture(
@@ -650,6 +556,7 @@ function drawIsoFurniture(
   itemId: FurnitureId,
   rr: number,
   rc: number,
+  flipped: boolean,
   originX: number,
   originY: number,
   tileW: number,
@@ -658,166 +565,70 @@ function drawIsoFurniture(
   isGhost = false
 ) {
   const def = FURNITURE_BY_ID[itemId];
+  if (!def) return;
   const [cx, cy] = isoToScreen(rr + 0.5, rc + 0.5, originX, originY, tileW, tileH);
 
-  // Soft contact shadow
+  // Ambient lighting halo for fire & runic objects (Frostborn atmosphere)
   if (!isGhost) {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+    const isFire =
+      itemId === 'campfire' ||
+      itemId === 'smelter' ||
+      itemId === 'advanced_smelter' ||
+      itemId === 'cooking_pot' ||
+      itemId === 'fire_trap';
+    const isArcane = itemId === 'totem' || itemId === 'bear_trap';
+
+    if (isFire || isArcane) {
+      const radius = (itemId === 'advanced_smelter' ? 42 : 34) * zoom;
+      const glow = ctx.createRadialGradient(cx, cy - 4 * zoom, 2 * zoom, cx, cy, radius);
+      glow.addColorStop(0, isFire ? 'rgba(255, 145, 48, 0.34)' : 'rgba(56, 189, 248, 0.32)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, radius, radius * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Contact shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
     ctx.beginPath();
-    ctx.ellipse(cx, cy + 1 * zoom, 15 * zoom, 7.5 * zoom, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy + 2.5 * zoom, 18 * zoom, 9 * zoom, 0, 0, Math.PI * 2);
     ctx.fill();
-  } else {
+  }
+
+  const sprite = getStructureSprite(def.structureSprite);
+  if (sprite) {
+    const scaleFactor = def.footprintScale ?? 1.05;
+    const maxSpan = tileW * 0.88 * scaleFactor;
+    const ratio = sprite.naturalWidth / sprite.naturalHeight;
+    let dw = maxSpan;
+    let dh = maxSpan / ratio;
+    if (dh > maxSpan * 1.15) {
+      dh = maxSpan * 1.15;
+      dw = dh * ratio;
+    }
+
+    const baseAnchorY = cy + tileH * 0.36;
     ctx.save();
-    ctx.globalAlpha = 0.6;
-  }
-
-  if (itemId.startsWith('chest_')) {
-    const bodyColors: Record<string, [string, string, string]> = {
-      chest_small: ['#a86f3c', '#7c4d25', '#5c3618'],
-      chest_medium: ['#2e856e', '#1e604f', '#144438'],
-      chest_large: ['#3b82f6', '#1d4ed8', '#1e3a8a'],
-      chest_vault: ['#7c3aed', '#4c1d95', '#311068']
-    };
-    const [top, left, right] = bodyColors[itemId] || bodyColors.chest_small;
-    const h = (itemId === 'chest_vault' ? 18 : itemId === 'chest_large' ? 16 : 13) * zoom;
-    drawIsoBox(ctx, rr + 0.22, rc + 0.18, rr + 0.78, rc + 0.82, h, top, left, right, originX, originY, tileW, tileH, 'rgba(0,0,0,0.5)');
-    // Gold/iron clasp
-    ctx.fillStyle = itemId === 'chest_vault' ? '#fbbf24' : '#e2e8f0';
-    ctx.fillRect(cx - 2 * zoom, cy - h * 0.45, 4 * zoom, 4 * zoom);
-  } else if (itemId === 'smelter' || itemId === 'advanced_smelter') {
-    const isAdv = itemId === 'advanced_smelter';
-    drawIsoBox(
-      ctx,
-      rr + 0.18,
-      rc + 0.18,
-      rr + 0.82,
-      rc + 0.82,
-      20 * zoom,
-      isAdv ? '#475569' : '#78716c',
-      isAdv ? '#334155' : '#57534e',
-      isAdv ? '#1e293b' : '#44403c',
-      originX,
-      originY,
-      tileW,
-      tileH,
-      'rgba(0,0,0,0.5)'
-    );
-    // Chimney top
-    drawIsoBox(
-      ctx,
-      rr + 0.34,
-      rc + 0.34,
-      rr + 0.66,
-      rc + 0.66,
-      10 * zoom,
-      '#1c1917',
-      '#334155',
-      '#1e293b',
-      originX,
-      originY,
-      tileW,
-      tileH,
-      undefined,
-      20 * zoom
-    );
-    // Glowing forge mouth
-    ctx.fillStyle = isAdv ? '#38bdf8' : '#fb923c';
-    ctx.beginPath();
-    ctx.arc(cx + 3 * zoom, cy - 6 * zoom, 3.6 * zoom, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (itemId === 'campfire') {
-    // Stone ring + glowing flame
-    ctx.fillStyle = '#57534e';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 11 * zoom, 6 * zoom, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#f97316';
-    ctx.beginPath();
-    ctx.moveTo(cx - 5 * zoom, cy);
-    ctx.lineTo(cx, cy - 13 * zoom);
-    ctx.lineTo(cx + 5 * zoom, cy);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.moveTo(cx - 2.5 * zoom, cy);
-    ctx.lineTo(cx, cy - 8 * zoom);
-    ctx.lineTo(cx + 2.5 * zoom, cy);
-    ctx.closePath();
-    ctx.fill();
-  } else if (itemId === 'spikes') {
-    ctx.strokeStyle = '#a16207';
-    ctx.lineWidth = Math.max(1.5, 2.3 * zoom);
-    const offsets = [
-      [-6, -2],
-      [0, -4],
-      [6, -2],
-      [-3, 2],
-      [4, 2]
-    ];
-    for (const [ox, oy] of offsets) {
-      ctx.beginPath();
-      ctx.moveTo(cx + ox * zoom, cy + oy * zoom);
-      ctx.lineTo(cx + (ox + 1.5) * zoom, cy + (oy - 13) * zoom);
-      ctx.stroke();
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(cx + (ox + 0.5) * zoom, cy + (oy - 14) * zoom, 2 * zoom, 2 * zoom);
-    }
-  } else if (itemId === 'bear_trap') {
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = Math.max(1.5, 2 * zoom);
-    ctx.fillStyle = '#334155';
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 11 * zoom, 5.5 * zoom, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 2.2 * zoom, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (itemId === 'well') {
-    drawIsoBox(ctx, rr + 0.22, rc + 0.22, rr + 0.78, rc + 0.78, 10 * zoom, '#0284c7', '#64748b', '#475569', originX, originY, tileW, tileH, 'rgba(0,0,0,0.45)');
-    drawIsoBox(ctx, rr + 0.24, rc + 0.24, rr + 0.76, rc + 0.76, 5 * zoom, '#854d0e', '#713f12', '#522e0d', originX, originY, tileW, tileH, undefined, 20 * zoom);
-  } else if (itemId === 'totem') {
-    drawIsoBox(ctx, rr + 0.3, rc + 0.3, rr + 0.7, rc + 0.7, 24 * zoom, '#eab308', '#475569', '#334155', originX, originY, tileW, tileH, 'rgba(0,0,0,0.5)');
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(cx, cy - 16 * zoom, 3 * zoom, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    // Workbenches / bed / tanning_rack / loom / alchemy_table
-    const h = (itemId === 'bed' ? 8 : 14) * zoom;
-    drawIsoBox(
-      ctx,
-      rr + 0.16,
-      rc + 0.16,
-      rr + 0.84,
-      rc + 0.84,
-      h,
-      def.accentColor,
-      '#6b4423',
-      '#4f3016',
-      originX,
-      originY,
-      tileW,
-      tileH,
-      'rgba(0,0,0,0.5)'
-    );
-    if (itemId === 'alchemy_table') {
-      ctx.fillStyle = '#c084fc';
-      ctx.beginPath();
-      ctx.arc(cx - 3 * zoom, cy - h - 2 * zoom, 2.3 * zoom, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#34d399';
-      ctx.beginPath();
-      ctx.arc(cx + 3 * zoom, cy - h - 1 * zoom, 2 * zoom, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  if (isGhost) {
+    if (isGhost) ctx.globalAlpha = 0.66;
+    ctx.translate(cx, baseAnchorY);
+    if (flipped) ctx.scale(-1, 1);
+    ctx.drawImage(sprite, -dw / 2, -dh, dw, dh);
     ctx.restore();
+    return;
   }
+
+  // Fallback marker
+  ctx.save();
+  if (isGhost) ctx.globalAlpha = 0.6;
+  ctx.fillStyle = def.accentColor;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 8 * zoom, 10 * zoom, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#181410';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawIsoPineTree(
@@ -833,28 +644,57 @@ function drawIsoPineTree(
 ) {
   const [x, y] = isoToScreen(vr, vc, originX, originY, tileW, tileH);
   const s = scale * zoom;
-  // Shadow
+  // Ground cast shadow (NW light)
   ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
   ctx.beginPath();
-  ctx.ellipse(x + 4 * s, y + 2 * s, 16 * s, 8 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 7 * s, y + 3 * s, 20 * s, 9.5 * s, 0.15, 0, Math.PI * 2);
   ctx.fill();
-  // Trunk
-  ctx.fillStyle = '#4a2e19';
-  ctx.fillRect(x - 2.5 * s, y - 10 * s, 5 * s, 11 * s);
-  // 3 Pine foliage tiers
+
+  // Cel-shaded trunk
+  ctx.fillStyle = '#53351d';
+  ctx.strokeStyle = '#14110e';
+  ctx.lineWidth = Math.max(1, 1.3 * s);
+  ctx.beginPath();
+  ctx.rect(x - 3 * s, y - 12 * s, 6 * s, 13 * s);
+  ctx.fill();
+  ctx.stroke();
+
+  // Jagged Nordic pine tiers with ink outline
   const layers = [
-    { baseY: y - 7 * s, h: 17 * s, w: 15 * s, color: '#1b3b24' },
-    { baseY: y - 16 * s, h: 16 * s, w: 12 * s, color: '#224a2c' },
-    { baseY: y - 24 * s, h: 14 * s, w: 8.5 * s, color: '#2b5b36' }
+    { baseY: y - 8 * s, h: 19 * s, w: 18 * s, lit: '#2f5a27', shade: '#1e3c19' },
+    { baseY: y - 18 * s, h: 18 * s, w: 14 * s, lit: '#396b2e', shade: '#24471d' },
+    { baseY: y - 27 * s, h: 16 * s, w: 10 * s, lit: '#467d37', shade: '#2d5524' }
   ];
   for (const l of layers) {
-    ctx.fillStyle = l.color;
     ctx.beginPath();
     ctx.moveTo(x, l.baseY - l.h);
     ctx.lineTo(x + l.w, l.baseY);
+    ctx.lineTo(x + l.w * 0.45, l.baseY - l.h * 0.12);
+    ctx.lineTo(x, l.baseY + l.h * 0.08);
+    ctx.lineTo(x - l.w * 0.45, l.baseY - l.h * 0.12);
     ctx.lineTo(x - l.w, l.baseY);
     ctx.closePath();
+    ctx.fillStyle = l.lit;
     ctx.fill();
+    // Shaded right half
+    ctx.beginPath();
+    ctx.moveTo(x, l.baseY - l.h);
+    ctx.lineTo(x + l.w, l.baseY);
+    ctx.lineTo(x + l.w * 0.45, l.baseY - l.h * 0.12);
+    ctx.lineTo(x, l.baseY + l.h * 0.08);
+    ctx.closePath();
+    ctx.fillStyle = l.shade;
+    ctx.fill();
+    // Outline
+    ctx.beginPath();
+    ctx.moveTo(x, l.baseY - l.h);
+    ctx.lineTo(x + l.w, l.baseY);
+    ctx.lineTo(x, l.baseY + l.h * 0.08);
+    ctx.lineTo(x - l.w, l.baseY);
+    ctx.closePath();
+    ctx.strokeStyle = '#131710';
+    ctx.lineWidth = Math.max(1, 1.3 * s);
+    ctx.stroke();
   }
 }
 
@@ -871,25 +711,29 @@ function drawIsoRock(
 ) {
   const [x, y] = isoToScreen(vr, vc, originX, originY, tileW, tileH);
   const s = scale * zoom;
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
   ctx.beginPath();
-  ctx.ellipse(x, y + 2 * s, 11 * s, 5.5 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 2 * s, y + 2 * s, 13 * s, 6.5 * s, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#4b5563';
   ctx.beginPath();
-  ctx.moveTo(x - 9 * s, y);
-  ctx.lineTo(x - 4 * s, y - 10 * s);
-  ctx.lineTo(x + 5 * s, y - 8 * s);
-  ctx.lineTo(x + 9 * s, y + 1 * s);
+  ctx.moveTo(x - 10 * s, y);
+  ctx.lineTo(x - 5 * s, y - 11 * s);
+  ctx.lineTo(x + 6 * s, y - 9 * s);
+  ctx.lineTo(x + 11 * s, y + 1 * s);
   ctx.closePath();
+  ctx.fillStyle = '#5c646d';
   ctx.fill();
+  ctx.strokeStyle = '#181a1d';
+  ctx.lineWidth = Math.max(1, 1.2 * s);
+  ctx.stroke();
 
-  ctx.fillStyle = '#6b7280';
+  ctx.fillStyle = '#828b96';
   ctx.beginPath();
-  ctx.moveTo(x - 4 * s, y - 10 * s);
-  ctx.lineTo(x + 5 * s, y - 8 * s);
-  ctx.lineTo(x + 1 * s, y - 2 * s);
+  ctx.moveTo(x - 5 * s, y - 11 * s);
+  ctx.lineTo(x + 5 * s, y - 9 * s);
+  ctx.lineTo(x, y - 2 * s);
+  ctx.lineTo(x - 9 * s, y - 1 * s);
   ctx.closePath();
   ctx.fill();
 }
@@ -908,103 +752,106 @@ export function renderBaseCanvas(
   activeTool: BaseTool
 ) {
   const { size, preset } = layout;
+  const showGrid = camera.showGrid !== false;
   const { originX, originY, tileW, tileH, cell2D } = getGridOrigin(width, height, size, camera);
 
-  // 1. Forest backdrop
-  const bgGrad = ctx.createRadialGradient(
-    width * 0.5,
-    height * 0.45,
-    40,
+  // 1. Nordic Meadow Grass Backdrop
+  const meadow = getMeadowTile();
+  if (meadow) {
+    const pattern = ctx.createPattern(meadow, 'repeat');
+    if (pattern) {
+      ctx.save();
+      ctx.translate(originX % 256, originY % 256);
+      ctx.fillStyle = pattern;
+      ctx.fillRect(-256, -256, width + 512, height + 512);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#3f5123';
+      ctx.fillRect(0, 0, width, height);
+    }
+  } else {
+    ctx.fillStyle = '#3f5123';
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  // Soft atmospheric forest vignette around outer edges
+  const vig = ctx.createRadialGradient(
     width * 0.5,
     height * 0.5,
-    Math.max(width, height) * 0.85
+    Math.min(width, height) * 0.28,
+    width * 0.5,
+    height * 0.5,
+    Math.max(width, height) * 0.78
   );
-  bgGrad.addColorStop(0, '#1f3121');
-  bgGrad.addColorStop(1, '#0d1610');
-  ctx.fillStyle = bgGrad;
+  vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  vig.addColorStop(1, 'rgba(10, 18, 10, 0.62)');
+  ctx.fillStyle = vig;
   ctx.fillRect(0, 0, width, height);
 
   if (camera.viewMode === '2d') {
-    render2DView(ctx, layout, camera, originX, originY, cell2D, hoverTarget, activeTool);
+    render2DView(ctx, layout, camera, originX, originY, cell2D, hoverTarget, activeTool, showGrid);
     return;
   }
 
-  // 2. Isometric Ground & Entrance Road
-  const pad = 3.2;
-  const [gTopX, gTopY] = isoToScreen(-pad, -pad, originX, originY, tileW, tileH);
-  const [gRightX, gRightY] = isoToScreen(-pad, size + pad, originX, originY, tileW, tileH);
-  const [gBotX, gBotY] = isoToScreen(size + pad, size + pad, originX, originY, tileW, tileH);
-  const [gLeftX, gLeftY] = isoToScreen(size + pad, -pad, originX, originY, tileW, tileH);
-  ctx.beginPath();
-  ctx.moveTo(gTopX, gTopY);
-  ctx.lineTo(gRightX, gRightY);
-  ctx.lineTo(gBotX, gBotY);
-  ctx.lineTo(gLeftX, gLeftY);
-  ctx.closePath();
-  ctx.fillStyle = '#203320';
-  ctx.fill();
-
-  // Dirt path leading to camp gate
+  // 2. Dirt Road & Stepping Stones Leading into Camp
+  const pad = 4.2;
   const roadMid = size / 2;
   const [r1x, r1y] = isoToScreen(size, roadMid - 1, originX, originY, tileW, tileH);
   const [r2x, r2y] = isoToScreen(size, roadMid + 1, originX, originY, tileW, tileH);
-  const [r3x, r3y] = isoToScreen(size + pad, roadMid + 1.2, originX, originY, tileW, tileH);
-  const [r4x, r4y] = isoToScreen(size + pad, roadMid - 1.2, originX, originY, tileW, tileH);
+  const [r3x, r3y] = isoToScreen(size + pad, roadMid + 1.25, originX, originY, tileW, tileH);
+  const [r4x, r4y] = isoToScreen(size + pad, roadMid - 1.25, originX, originY, tileW, tileH);
   ctx.beginPath();
   ctx.moveTo(r1x, r1y);
   ctx.lineTo(r2x, r2y);
   ctx.lineTo(r3x, r3y);
   ctx.lineTo(r4x, r4y);
   ctx.closePath();
-  ctx.fillStyle = '#4a3b2a';
+  ctx.fillStyle = 'rgba(84, 71, 52, 0.85)';
   ctx.fill();
 
-  // 3. Buildable Base Grid Tiles + Floors
+  // 3. Plot Grid & Structural Floors
   for (let rr = 0; rr < size; rr++) {
     for (let rc = 0; rc < size; rc++) {
       const [r, c] = unrotateTile(rr, rc, size, camera.rotation);
       const floorTier = layout.floors[`${r},${c}`];
       const isCentralRoad = preset === 'family_4' && (r === 12 || r === 13 || c === 12 || c === 13);
 
-      drawDiamond(ctx, rr, rc, originX, originY, tileW, tileH);
       if (floorTier) {
-        const meta = TIER_META[floorTier];
-        ctx.fillStyle = (r + c) % 2 === 0 ? meta.floorLight : meta.floorDark;
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(0,0,0,0.28)';
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
+        drawIsoFloorTile(ctx, rr, rc, r, c, floorTier, originX, originY, tileW, tileH);
       } else {
-        const grassShade = isCentralRoad
-          ? '#324230'
-          : (rr + rc) % 2 === 0
-            ? 'rgba(38, 61, 38, 0.72)'
-            : 'rgba(31, 51, 32, 0.72)';
-        ctx.fillStyle = grassShade;
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(212, 235, 195, 0.1)';
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
+        if (isCentralRoad) {
+          drawDiamond(ctx, rr, rc, originX, originY, tileW, tileH);
+          ctx.fillStyle = 'rgba(86, 76, 58, 0.65)';
+          ctx.fill();
+        }
+        if (showGrid) {
+          drawDiamond(ctx, rr, rc, originX, originY, tileW, tileH);
+          ctx.strokeStyle = 'rgba(225, 245, 200, 0.14)';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
       }
     }
   }
 
-  // Outer buildable plot border highlight
-  const [b1x, b1y] = isoToScreen(0, 0, originX, originY, tileW, tileH);
-  const [b2x, b2y] = isoToScreen(0, size, originX, originY, tileW, tileH);
-  const [b3x, b3y] = isoToScreen(size, size, originX, originY, tileW, tileH);
-  const [b4x, b4y] = isoToScreen(size, 0, originX, originY, tileW, tileH);
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-  ctx.lineWidth = Math.max(1.2, 1.5 * camera.zoom);
-  ctx.beginPath();
-  ctx.moveTo(b1x, b1y);
-  ctx.lineTo(b2x, b2y);
-  ctx.lineTo(b3x, b3y);
-  ctx.lineTo(b4x, b4y);
-  ctx.closePath();
-  ctx.stroke();
+  // Outer buildable border highlight (only when grid is visible)
+  if (showGrid) {
+    const [b1x, b1y] = isoToScreen(0, 0, originX, originY, tileW, tileH);
+    const [b2x, b2y] = isoToScreen(0, size, originX, originY, tileW, tileH);
+    const [b3x, b3y] = isoToScreen(size, size, originX, originY, tileW, tileH);
+    const [b4x, b4y] = isoToScreen(size, 0, originX, originY, tileW, tileH);
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+    ctx.lineWidth = Math.max(1.2, 1.6 * camera.zoom);
+    ctx.beginPath();
+    ctx.moveTo(b1x, b1y);
+    ctx.lineTo(b2x, b2y);
+    ctx.lineTo(b3x, b3y);
+    ctx.lineTo(b4x, b4y);
+    ctx.closePath();
+    ctx.stroke();
+  }
 
-  // 4. Depth-Sorted Pass: Perimeter Props + Edges + Furniture + Ghost Hologram
+  // 4. Depth-Sorted Pass: Forest Props + Walls/Doors/Windows + Furniture + Ghost Hover
   type DrawItem = {
     depth: number;
     subOrder: number;
@@ -1023,7 +870,6 @@ export function renderBaseCanvas(
     });
   }
 
-  // Horizontal & Vertical Edges
   for (const [k, piece] of Object.entries(layout.hWalls)) {
     const coords = parseTileKey(k);
     if (!coords) continue;
@@ -1033,7 +879,7 @@ export function renderBaseCanvas(
       depth,
       subOrder: 1,
       draw: () =>
-        drawIsoWallSegment(ctx, rot.axis, rot.r, rot.c, piece, camera.wallDisplay, originX, originY, tileW, tileH, camera.zoom)
+        drawIsoWallSprite(ctx, rot.axis, rot.r, rot.c, piece, camera.wallDisplay, originX, originY, tileW, tileH, camera.zoom)
     });
   }
 
@@ -1046,31 +892,37 @@ export function renderBaseCanvas(
       depth,
       subOrder: 1,
       draw: () =>
-        drawIsoWallSegment(ctx, rot.axis, rot.r, rot.c, piece, camera.wallDisplay, originX, originY, tileW, tileH, camera.zoom)
+        drawIsoWallSprite(ctx, rot.axis, rot.r, rot.c, piece, camera.wallDisplay, originX, originY, tileW, tileH, camera.zoom)
     });
   }
 
-  // Furniture
+  const rotFlip = camera.rotation === 1 || camera.rotation === 3;
   for (const [k, itemId] of Object.entries(layout.furniture)) {
     const coords = parseTileKey(k);
     if (!coords) continue;
     const [rr, rc] = rotateTile(coords[0], coords[1], size, camera.rotation);
+    const userFlip = Boolean(layout.furnitureFlip?.[k]);
+    const flipped = userFlip !== rotFlip;
     drawList.push({
       depth: rr + rc + 1.0,
       subOrder: 2,
-      draw: () => drawIsoFurniture(ctx, itemId, rr, rc, originX, originY, tileW, tileH, camera.zoom)
+      draw: () =>
+        drawIsoFurniture(ctx, itemId, rr, rc, flipped, originX, originY, tileW, tileH, camera.zoom)
     });
   }
 
-  // Ghost Hologram Hover
+  // Hover Hologram Preview
   if (hoverTarget && activeTool.type !== 'pan') {
     const isDelete = activeTool.type === 'erase';
     const isUpgrade = activeTool.type === 'upgrade';
+    const isFlip = activeTool.type === 'flip';
     const ghostFill = isDelete
-      ? 'rgba(239, 68, 68, 0.52)'
+      ? 'rgba(239, 68, 68, 0.55)'
       : isUpgrade
-        ? 'rgba(250, 204, 21, 0.52)'
-        : 'rgba(52, 211, 153, 0.52)';
+        ? 'rgba(250, 204, 21, 0.55)'
+        : isFlip
+          ? 'rgba(56, 189, 248, 0.55)'
+          : 'rgba(52, 211, 153, 0.5)';
 
     if (hoverTarget.kind === 'tile') {
       const [rr, rc] = rotateTile(hoverTarget.r, hoverTarget.c, size, camera.rotation);
@@ -1078,14 +930,29 @@ export function renderBaseCanvas(
       ctx.fillStyle = ghostFill;
       ctx.fill();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       if (activeTool.type === 'furniture') {
+        const key = `${hoverTarget.r},${hoverTarget.c}`;
+        const userFlip = Boolean(layout.furnitureFlip?.[key]);
         drawList.push({
           depth: rr + rc + 1.02,
           subOrder: 3,
-          draw: () => drawIsoFurniture(ctx, activeTool.item, rr, rc, originX, originY, tileW, tileH, camera.zoom, true)
+          draw: () =>
+            drawIsoFurniture(
+              ctx,
+              activeTool.item,
+              rr,
+              rc,
+              userFlip !== rotFlip,
+              originX,
+              originY,
+              tileW,
+              tileH,
+              camera.zoom,
+              true
+            )
         });
       }
     } else {
@@ -1099,7 +966,21 @@ export function renderBaseCanvas(
         depth: depth + 0.02,
         subOrder: 3,
         draw: () =>
-          drawIsoWallSegment(ctx, rot.axis, rot.r, rot.c, previewPiece, camera.wallDisplay, originX, originY, tileW, tileH, camera.zoom, true, ghostFill)
+          drawIsoWallSprite(
+            ctx,
+            rot.axis,
+            rot.r,
+            rot.c,
+            previewPiece,
+            camera.wallDisplay,
+            originX,
+            originY,
+            tileW,
+            tileH,
+            camera.zoom,
+            true,
+            ghostFill
+          )
       });
     }
   }
@@ -1122,18 +1003,17 @@ function render2DView(
   originY: number,
   cell: number,
   hoverTarget: HoverTarget | null,
-  activeTool: BaseTool
+  activeTool: BaseTool,
+  showGrid: boolean
 ) {
   const { size, preset } = layout;
 
-  // Plot boundary
-  ctx.fillStyle = '#18261a';
-  ctx.fillRect(originX - 8, originY - 8, size * cell + 16, size * cell + 16);
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(originX, originY, size * cell, size * cell);
+  if (showGrid) {
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(originX, originY, size * cell, size * cell);
+  }
 
-  // Tiles & Floors
   for (let rr = 0; rr < size; rr++) {
     for (let rc = 0; rc < size; rc++) {
       const [r, c] = unrotateTile(rr, rc, size, camera.rotation);
@@ -1145,17 +1025,20 @@ function render2DView(
       if (floorTier) {
         const meta = TIER_META[floorTier];
         ctx.fillStyle = (r + c) % 2 === 0 ? meta.floorLight : meta.floorDark;
-      } else {
-        ctx.fillStyle = isCentralRoad ? '#29382a' : (rr + rc) % 2 === 0 ? '#1f3121' : '#1b2b1d';
+        ctx.fillRect(x, y, cell, cell);
+      } else if (isCentralRoad) {
+        ctx.fillStyle = 'rgba(86, 76, 58, 0.55)';
+        ctx.fillRect(x, y, cell, cell);
       }
-      ctx.fillRect(x, y, cell, cell);
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x, y, cell, cell);
+
+      if (showGrid) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, cell, cell);
+      }
     }
   }
 
-  // Edges
   const draw2DEdge = (axis: 'h' | 'v', rr: number, rc: number, piece: EdgePiece, overrideColor?: string) => {
     const meta = TIER_META[piece.tier];
     const x1 = originX + rc * cell;
@@ -1174,7 +1057,6 @@ function render2DView(
       ctx.lineTo(x2, y2);
       ctx.stroke();
     } else if (piece.kind === 'door') {
-      // Split wall posts + emerald door bar
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x1 + (x2 - x1) * 0.25, y1 + (y2 - y1) * 0.25);
@@ -1212,7 +1094,7 @@ function render2DView(
     draw2DEdge(rot.axis, rot.r, rot.c, piece);
   }
 
-  // Furniture badges
+  // Furniture miniature sprites in 2D
   for (const [k, itemId] of Object.entries(layout.furniture)) {
     const coords = parseTileKey(k);
     if (!coords) continue;
@@ -1222,32 +1104,31 @@ function render2DView(
     const x = originX + rc * cell;
     const y = originY + rr * cell;
 
-    ctx.fillStyle = def.accentColor;
-    const pad = cell * 0.16;
-    ctx.beginPath();
-    ctx.roundRect(x + pad, y + pad, cell - pad * 2, cell - pad * 2, 4);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.65)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    if (cell >= 24) {
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `bold ${Math.max(8, Math.floor(cell * 0.23))}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(def.shortLabel.slice(0, 6), x + cell / 2, y + cell / 2);
+    const sprite = getStructureSprite(def.structureSprite);
+    if (sprite && cell >= 18) {
+      const pad = cell * 0.08;
+      ctx.drawImage(sprite, x + pad, y + pad, cell - pad * 2, cell - pad * 2);
+    } else {
+      ctx.fillStyle = def.accentColor;
+      const pad = cell * 0.16;
+      ctx.beginPath();
+      ctx.roundRect(x + pad, y + pad, cell - pad * 2, cell - pad * 2, 4);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
   }
 
-  // Hover highlight
   if (hoverTarget && activeTool.type !== 'pan') {
     const hlColor =
       activeTool.type === 'erase'
         ? 'rgba(239, 68, 68, 0.55)'
         : activeTool.type === 'upgrade'
           ? 'rgba(250, 204, 21, 0.55)'
-          : 'rgba(52, 211, 153, 0.55)';
+          : activeTool.type === 'flip'
+            ? 'rgba(56, 189, 248, 0.55)'
+            : 'rgba(52, 211, 153, 0.55)';
     if (hoverTarget.kind === 'tile') {
       const [rr, rc] = rotateTile(hoverTarget.r, hoverTarget.c, size, camera.rotation);
       ctx.fillStyle = hlColor;
@@ -1267,7 +1148,8 @@ export function exportBaseToPngDataUrl(
   layout: BaseLayoutData,
   viewMode: ViewMode,
   rotation: CameraRotation,
-  wallDisplay: WallDisplayMode
+  wallDisplay: WallDisplayMode,
+  showGrid = false
 ): string {
   const width = 1400;
   const height = 960;
@@ -1279,7 +1161,7 @@ export function exportBaseToPngDataUrl(
 
   const autoZoom =
     viewMode === 'iso'
-      ? Math.min(1.35, 18 / layout.size)
+      ? Math.min(1.35, 17.5 / layout.size)
       : Math.min(1.6, 22 / layout.size);
 
   renderBaseCanvas(
@@ -1289,11 +1171,12 @@ export function exportBaseToPngDataUrl(
     layout,
     {
       offsetX: 0,
-      offsetY: viewMode === 'iso' ? 20 : 0,
+      offsetY: viewMode === 'iso' ? 24 : 0,
       zoom: autoZoom,
       rotation,
       viewMode,
-      wallDisplay
+      wallDisplay,
+      showGrid
     },
     null,
     { type: 'pan' }
@@ -1303,7 +1186,7 @@ export function exportBaseToPngDataUrl(
   const stats = calculateBaseStats(layout);
   ctx.fillStyle = 'rgba(8, 12, 22, 0.84)';
   ctx.beginPath();
-  ctx.roundRect(24, 24, 420, 86, 12);
+  ctx.roundRect(24, 24, 430, 86, 12);
   ctx.fill();
   ctx.strokeStyle = 'rgba(212, 175, 55, 0.6)';
   ctx.lineWidth = 1.5;

@@ -51,6 +51,10 @@ export interface TierMeta {
   wallSide: string;
   floorLight: string;
   floorDark: string;
+  floorSprite: string;
+  wallSprite: string;
+  doorSprite: string;
+  windowSprite: string;
   wallCost: Record<string, number>;
   floorCost: Record<string, number>;
 }
@@ -58,8 +62,8 @@ export interface TierMeta {
 export const TIER_META: Record<StructureTier, TierMeta> = {
   1: {
     tier: 1,
-    name: 'Pino (Nivel 1)',
-    shortName: 'T1 Pino',
+    name: 'Paja / Zarzo (Nivel 1)',
+    shortName: 'T1 Básico',
     raidNote: 'Se rompe con hacha básica',
     color: '#c88a4b',
     wallTop: '#9c6735',
@@ -67,6 +71,10 @@ export const TIER_META: Record<StructureTier, TierMeta> = {
     wallSide: '#5b3718',
     floorLight: '#85582e',
     floorDark: '#6c4420',
+    floorSprite: './structures/floor_1.png',
+    wallSprite: './structures/wall_1.png',
+    doorSprite: './structures/door_1.png',
+    windowSprite: './structures/window_1.png',
     wallCost: { pine_log: 1 },
     floorCost: { pine_log: 1 }
   },
@@ -81,6 +89,10 @@ export const TIER_META: Record<StructureTier, TierMeta> = {
     wallSide: '#684119',
     floorLight: '#9e6d39',
     floorDark: '#7c5327',
+    floorSprite: './structures/floor_2.png',
+    wallSprite: './structures/wall_2.png',
+    doorSprite: './structures/door_2.png',
+    windowSprite: './structures/window_2.png',
     wallCost: { limestone: 10, planks: 20 },
     floorCost: { limestone: 5, planks: 10 }
   },
@@ -95,6 +107,10 @@ export const TIER_META: Record<StructureTier, TierMeta> = {
     wallSide: '#495463',
     floorLight: '#6b7787',
     floorDark: '#55606f',
+    floorSprite: './structures/floor_3.png',
+    wallSprite: './structures/wall_3.png',
+    doorSprite: './structures/door_3.png',
+    windowSprite: './structures/window_3.png',
     wallCost: { stone_blocks: 20, maple_plank: 10 },
     floorCost: { stone_blocks: 10, maple_plank: 5 }
   },
@@ -109,6 +125,10 @@ export const TIER_META: Record<StructureTier, TierMeta> = {
     wallSide: '#1e293b',
     floorLight: '#3f4e63',
     floorDark: '#2d3a4b',
+    floorSprite: './structures/floor_4.png',
+    wallSprite: './structures/wall_4.png',
+    doorSprite: './structures/door_4.png',
+    windowSprite: './structures/window_4.png',
     wallCost: { steel_plate: 20, tin_plate: 15 },
     floorCost: { steel_plate: 10, tin_plate: 8 }
   }
@@ -120,6 +140,8 @@ export interface FurnitureDef {
   shortLabel: string;
   category: 'storage' | 'station' | 'defense';
   spriteId: string;
+  structureSprite: string;
+  footprintScale?: number;
   requiresFloor: boolean;
   costs: Record<string, number>;
   accentColor: string;
@@ -132,8 +154,10 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Cofre S',
     category: 'storage',
     spriteId: 'planks',
+    structureSprite: './structures/furn_chest_small.png',
+    footprintScale: 0.86,
     requiresFloor: true,
-    costs: { pine_log: 10, rope: 4 },
+    costs: { pine_log: 5, rope: 2 },
     accentColor: '#a66b38'
   },
   {
@@ -142,6 +166,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Cofre M',
     category: 'storage',
     spriteId: 'nails',
+    structureSprite: './structures/furn_chest_medium.png',
+    footprintScale: 0.94,
     requiresFloor: true,
     costs: { planks: 15, iron_ingot: 5, nails: 8 },
     accentColor: '#2d7a64'
@@ -152,18 +178,22 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Cofre L',
     category: 'storage',
     spriteId: 'iron_plate',
+    structureSprite: './structures/furn_chest_large.png',
+    footprintScale: 1.0,
     requiresFloor: true,
-    costs: { maple_plank: 15, iron_plate: 8, forged_fasteners: 4 },
+    costs: { maple_plank: 12, iron_ingot: 4, nails: 10, fish_glue: 2, resin: 3 },
     accentColor: '#3b82f6'
   },
   {
     id: 'chest_vault',
-    name: 'Baúl Blindado',
+    name: 'Baúl Blindado (Masivo)',
     shortLabel: 'Bóveda',
     category: 'storage',
     spriteId: 'steel_plate',
+    structureSprite: './structures/furn_chest_vault.png',
+    footprintScale: 1.08,
     requiresFloor: true,
-    costs: { steel_plate: 10, ebonite_ingot: 2, varnish: 4 },
+    costs: { steel_plate: 15, iron_plate: 20, maple_plank: 30, varnish: 4 },
     accentColor: '#a855f7'
   },
   {
@@ -172,6 +202,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Carpint.',
     category: 'station',
     spriteId: 'pine_log',
+    structureSprite: './structures/furn_woodworking_table.png',
+    footprintScale: 1.08,
     requiresFloor: true,
     costs: { pine_log: 15, limestone: 10, iron_ingot: 4 },
     accentColor: '#c08446'
@@ -182,6 +214,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Cantero',
     category: 'station',
     spriteId: 'stone_blocks',
+    structureSprite: './structures/furn_stonecutter_table.png',
+    footprintScale: 1.08,
     requiresFloor: true,
     costs: { limestone: 20, planks: 10, nails: 6 },
     accentColor: '#94a3b8'
@@ -192,6 +226,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Horno',
     category: 'station',
     spriteId: 'copper_ingot',
+    structureSprite: './structures/furn_smelter.png',
+    footprintScale: 1.12,
     requiresFloor: true,
     costs: { limestone: 20, iron_ingot: 5, charcoal: 6 },
     accentColor: '#ea580c'
@@ -202,6 +238,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'H. Avanz.',
     category: 'station',
     spriteId: 'steel_ingot',
+    structureSprite: './structures/furn_advanced_smelter.png',
+    footprintScale: 1.24,
     requiresFloor: true,
     costs: { stone_blocks: 20, iron_plate: 10, chain: 4 },
     accentColor: '#f59e0b'
@@ -212,9 +250,23 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Trabajo',
     category: 'station',
     spriteId: 'pliers',
+    structureSprite: './structures/furn_workbench.png',
+    footprintScale: 1.08,
     requiresFloor: true,
     costs: { maple_plank: 10, iron_plate: 5, nails: 10 },
     accentColor: '#0284c7'
+  },
+  {
+    id: 'blacksmith_table',
+    name: 'Banco de Herrero',
+    shortLabel: 'Herrero',
+    category: 'station',
+    spriteId: 'iron_ingot',
+    structureSprite: './structures/furn_blacksmith_table.png',
+    footprintScale: 1.08,
+    requiresFloor: true,
+    costs: { maple_plank: 15, iron_plate: 10, forged_fasteners: 4 },
+    accentColor: '#475569'
   },
   {
     id: 'tanning_rack',
@@ -222,6 +274,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Pieles',
     category: 'station',
     spriteId: 'leather',
+    structureSprite: './structures/furn_tanning_rack.png',
+    footprintScale: 1.04,
     requiresFloor: true,
     costs: { pine_log: 12, rope: 8 },
     accentColor: '#b45309'
@@ -232,6 +286,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Telar',
     category: 'station',
     spriteId: 'thick_fabric',
+    structureSprite: './structures/furn_loom.png',
+    footprintScale: 1.06,
     requiresFloor: true,
     costs: { planks: 15, rope: 10, nails: 4 },
     accentColor: '#14b8a6'
@@ -242,6 +298,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Alquimia',
     category: 'station',
     spriteId: 'alchemical_powder',
+    structureSprite: './structures/furn_alchemy_table.png',
+    footprintScale: 1.1,
     requiresFloor: true,
     costs: { maple_plank: 10, sealing_wax: 4, sulphur: 4 },
     accentColor: '#9333ea'
@@ -252,9 +310,71 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Hoguera',
     category: 'station',
     spriteId: 'charcoal',
+    structureSprite: './structures/furn_campfire.png',
+    footprintScale: 0.96,
     requiresFloor: false,
     costs: { pine_log: 5, limestone: 5 },
     accentColor: '#f97316'
+  },
+  {
+    id: 'cooking_pot',
+    name: 'Olla de Cocina',
+    shortLabel: 'Cocina',
+    category: 'station',
+    spriteId: 'fish_glue',
+    structureSprite: './structures/furn_cooking_pot.png',
+    footprintScale: 0.96,
+    requiresFloor: true,
+    costs: { limestone: 10, iron_ingot: 4, charcoal: 4 },
+    accentColor: '#f59e0b'
+  },
+  {
+    id: 'garden',
+    name: 'Huerto',
+    shortLabel: 'Huerto',
+    category: 'station',
+    spriteId: 'strong_wood',
+    structureSprite: './structures/furn_garden.png',
+    footprintScale: 1.24,
+    requiresFloor: false,
+    costs: { pine_log: 10, rope: 4 },
+    accentColor: '#65a30d'
+  },
+  {
+    id: 'log_rack',
+    name: 'Soporte de Troncos',
+    shortLabel: 'Troncos',
+    category: 'storage',
+    spriteId: 'pine_log',
+    structureSprite: './structures/furn_log_rack.png',
+    footprintScale: 1.02,
+    requiresFloor: false,
+    costs: { pine_log: 10, planks: 8, rope: 4 },
+    accentColor: '#92400e'
+  },
+  {
+    id: 'meat_rack',
+    name: 'Secadero de Carne',
+    shortLabel: 'Secadero',
+    category: 'station',
+    spriteId: 'rope',
+    structureSprite: './structures/furn_meat_rack.png',
+    footprintScale: 0.98,
+    requiresFloor: false,
+    costs: { pine_log: 10, rope: 6 },
+    accentColor: '#b91c1c'
+  },
+  {
+    id: 'horse_stall',
+    name: 'Establo de Monturas',
+    shortLabel: 'Establo',
+    category: 'station',
+    spriteId: 'planks',
+    structureSprite: './structures/furn_horse_stall.png',
+    footprintScale: 1.32,
+    requiresFloor: false,
+    costs: { maple_plank: 20, stone_blocks: 15, forged_fasteners: 6, rope: 10 },
+    accentColor: '#854d0e'
   },
   {
     id: 'bed',
@@ -262,19 +382,35 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Cama',
     category: 'defense',
     spriteId: 'linen_cloth',
+    structureSprite: './structures/furn_bed.png',
+    footprintScale: 1.1,
     requiresFloor: true,
     costs: { planks: 10, linen_cloth: 6, leather: 4 },
     accentColor: '#6366f1'
   },
   {
     id: 'totem',
-    name: 'Tótem / Altar',
-    shortLabel: 'Tótem',
+    name: 'Piedra Rúnica',
+    shortLabel: 'Runa',
     category: 'defense',
     spriteId: 'rune_of_power',
+    structureSprite: './structures/furn_totem.png',
+    footprintScale: 1.05,
     requiresFloor: true,
     costs: { stone_blocks: 10, rune_of_power: 1 },
-    accentColor: '#eab308'
+    accentColor: '#38bdf8'
+  },
+  {
+    id: 'crow_tower',
+    name: 'Torre de Cuervos',
+    shortLabel: 'Cuervos',
+    category: 'defense',
+    spriteId: 'strong_wood',
+    structureSprite: './structures/furn_crow_tower.png',
+    footprintScale: 1.12,
+    requiresFloor: false,
+    costs: { planks: 15, rope: 8, leather: 4 },
+    accentColor: '#64748b'
   },
   {
     id: 'spikes',
@@ -282,19 +418,35 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Estacas',
     category: 'defense',
     spriteId: 'strong_wood',
+    structureSprite: './structures/furn_spikes.png',
+    footprintScale: 0.96,
     requiresFloor: false,
     costs: { pine_log: 6, rope: 2 },
     accentColor: '#dc2626'
   },
   {
     id: 'bear_trap',
-    name: 'Trampa de Oso',
-    shortLabel: 'Trampa',
+    name: 'Trampa Eléctrica',
+    shortLabel: 'T. Rayo',
     category: 'defense',
     spriteId: 'metal_parts',
+    structureSprite: './structures/furn_bear_trap.png',
+    footprintScale: 0.85,
     requiresFloor: false,
-    costs: { iron_ingot: 4, metal_parts: 2, nails: 4 },
-    accentColor: '#e11d48'
+    costs: { iron_plate: 4, copper_ingot: 4, metal_parts: 2, alchemical_powder: 2 },
+    accentColor: '#3b82f6'
+  },
+  {
+    id: 'fire_trap',
+    name: 'Trampa de Fuego',
+    shortLabel: 'T. Fuego',
+    category: 'defense',
+    spriteId: 'sulphur',
+    structureSprite: './structures/furn_fire_trap.png',
+    footprintScale: 0.85,
+    requiresFloor: false,
+    costs: { iron_plate: 4, sulphur: 4, resin: 3, metal_parts: 2 },
+    accentColor: '#f97316'
   },
   {
     id: 'well',
@@ -302,6 +454,8 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     shortLabel: 'Pozo',
     category: 'station',
     spriteId: 'flask_of_water',
+    structureSprite: './structures/furn_well.png',
+    footprintScale: 1.04,
     requiresFloor: false,
     costs: { limestone: 15, planks: 10, rope: 4 },
     accentColor: '#38bdf8'
@@ -460,7 +614,10 @@ function populatePlotTemplate(
 
     // Yard utilities
     layout.furniture[tileKey(r2 + 2, c1 + 1)] = 'campfire';
+    layout.furniture[tileKey(r2 + 2, c1 + 3)] = 'cooking_pot';
     layout.furniture[tileKey(r2 + 2, c2 - 1)] = 'well';
+    layout.furniture[tileKey(r1 - 1, c1 + 2)] = 'garden';
+    layout.furniture[tileKey(r2 + 1, c1)] = 'log_rack';
     layout.furniture[tileKey(r1 - 1, c1)] = 'spikes';
     layout.furniture[tileKey(r1 - 1, c2)] = 'spikes';
     return;
@@ -614,11 +771,15 @@ function populatePlotTemplate(
   // Dummy chests & perimeter defenses
   layout.furniture[tileKey(r1, c1)] = 'chest_small';
   layout.furniture[tileKey(r1, c2)] = 'bear_trap';
-  layout.furniture[tileKey(r2, c1)] = 'bear_trap';
+  layout.furniture[tileKey(r2, c1)] = 'fire_trap';
   layout.furniture[tileKey(r2 + 1, c1 + 1)] = 'spikes';
   layout.furniture[tileKey(r2 + 1, c2 - 1)] = 'spikes';
   layout.furniture[tileKey(r1 - 1, c1 + 1)] = 'spikes';
   layout.furniture[tileKey(r1 - 1, c2 - 1)] = 'spikes';
+  if (rOff + plotSize <= layout.size && cOff + plotSize <= layout.size && r1 >= rOff + 2) {
+    layout.furniture[tileKey(r1 - 1, Math.floor((c1 + c2) / 2))] = 'crow_tower';
+    layout.furniture[tileKey(r2 + 1, Math.floor((c1 + c2) / 2))] = 'garden';
+  }
 }
 
 export function buildBaseTemplate(
@@ -638,7 +799,8 @@ export function buildBaseTemplate(
     floors: {},
     hWalls: {},
     vWalls: {},
-    furniture: {}
+    furniture: {},
+    furnitureFlip: {}
   };
 
   if (templateId === 'empty') {
@@ -879,6 +1041,15 @@ export function decodeBaseLayout(code: string): BaseLayoutData | null {
       }
     }
 
+    const cleanFurnitureFlip: Record<string, boolean> = {};
+    if (parsed.furnitureFlip && typeof parsed.furnitureFlip === 'object') {
+      for (const [k, v] of Object.entries(parsed.furnitureFlip)) {
+        if (v === true && k in cleanFurniture) {
+          cleanFurnitureFlip[k] = true;
+        }
+      }
+    }
+
     return {
       id: createId('imp'),
       name: typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim().slice(0, 40) : 'Diseño Importado',
@@ -888,7 +1059,8 @@ export function decodeBaseLayout(code: string): BaseLayoutData | null {
       floors: cleanFloors,
       hWalls: cleanHWalls,
       vWalls: cleanVWalls,
-      furniture: cleanFurniture
+      furniture: cleanFurniture,
+      furnitureFlip: cleanFurnitureFlip
     };
   } catch {
     return null;

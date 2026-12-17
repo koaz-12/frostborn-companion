@@ -27,7 +27,15 @@ export type FurnitureId =
   | 'totem'
   | 'spikes'
   | 'bear_trap'
-  | 'well';
+  | 'well'
+  | 'blacksmith_table'
+  | 'cooking_pot'
+  | 'garden'
+  | 'log_rack'
+  | 'meat_rack'
+  | 'crow_tower'
+  | 'horse_stall'
+  | 'fire_trap';
 
 export interface BaseLayoutData {
   id: string;
@@ -43,6 +51,8 @@ export interface BaseLayoutData {
   vWalls: Record<string, EdgePiece>;
   /** Key: "r,c" where 0 <= r < size, 0 <= c < size */
   furniture: Record<string, FurnitureId>;
+  /** Optional horizontal flip flag per furniture tile key "r,c" */
+  furnitureFlip?: Record<string, boolean>;
 }
 
 export type BaseTool =
@@ -50,6 +60,7 @@ export type BaseTool =
   | { type: 'edge'; kind: EdgeKind; tier: StructureTier }
   | { type: 'furniture'; item: FurnitureId }
   | { type: 'upgrade' }
+  | { type: 'flip' }
   | { type: 'erase' }
   | { type: 'pan' };
 

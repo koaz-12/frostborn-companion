@@ -4,15 +4,20 @@ import {
   Box,
   Check,
   Code2,
+  Compass,
   Copy,
   DoorOpen,
   Download,
   Edit2,
   Eraser,
+  Eye,
+  EyeOff,
+  FlipHorizontal2,
   Grid,
   Hammer,
   Layers,
   Maximize2,
+  Minimize2,
   Move,
   Plus,
   RotateCw,
@@ -56,7 +61,9 @@ import {
   exportBaseToPngDataUrl,
   HoverTarget,
   pickCanvasTarget,
-  renderBaseCanvas
+  preloadStructureSprites,
+  renderBaseCanvas,
+  subscribeStructureSprites
 } from './baseDesignerRenderer';
 
 type PaletteTab = 'floors' | 'edges' | 'storage' | 'station' | 'defense';
@@ -93,6 +100,8 @@ export const BaseDesigner: React.FC = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('iso');
   const [rotation, setRotation] = useState<CameraRotation>(0);
   const [wallDisplay, setWallDisplay] = useState<WallDisplayMode>('full');
+  const [showGrid, setShowGrid] = useState<boolean>(true);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [zoom, setZoom] = useState<number>(() =>
     activeLayout.size >= 24 ? 0.68 : activeLayout.size >= 16 ? 0.95 : 1.15
   );
@@ -150,9 +159,10 @@ export const BaseDesigner: React.FC = () => {
       zoom,
       rotation,
       viewMode,
-      wallDisplay
+      wallDisplay,
+      showGrid
     }),
-    [offset.x, offset.y, zoom, rotation, viewMode, wallDisplay]
+    [offset.x, offset.y, zoom, rotation, viewMode, wallDisplay, showGrid]
   );
 
   // Recenter camera automatically when switching design size
@@ -192,6 +202,24 @@ export const BaseDesigner: React.FC = () => {
   useEffect(() => {
     redraw();
   }, [redraw]);
+
+  // Preload official Frostborn structure PNGs and redraw as sprites finish decoding
+  useEffect(() => {
+    preloadStructureSprites();
+    return subscribeStructureSprites(() => {
+      redraw();
+    });
+  }, [redraw]);
+
+  // Allow Escape key to exit fullscreen designer mode
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFullscreen]);
 
   // ResizeObserver for responsive HiDPI Canvas
   useEffect(() => {
@@ -245,18 +273,39 @@ export const BaseDesigner: React.FC = () => {
             };
           }
         } else if (activeTool.type === 'furniture') {
-          const def = FURNITURE_BY_ID[activeTool.item];
-          const needsFloor = def?.requiresFloor ?? true;
-          const nextFloors =
-            needsFloor && !current.floors[key]
-              ? { ...current.floors, [key]: 1 as StructureTier }
-              : current.floors;
+          if (current.furniture[key] === activeTool.item) {
+            const nextFlip = { ...(current.furnitureFlip || {}) };
+            if (nextFlip[key]) delete nextFlip[key];
+            else nextFlip[key] = true;
+            next = {
+              ...current,
+              furnitureFlip: nextFlip
+            };
+          } else {
+            const def = FURNITURE_BY_ID[activeTool.item];
+            const needsFloor = def?.requiresFloor ?? true;
+            const nextFloors =
+              needsFloor && !current.floors[key]
+                ? { ...current.floors, [key]: 1 as StructureTier }
+                : current.floors;
+            const nextFlip = { ...(current.furnitureFlip || {}) };
+            delete nextFlip[key];
 
-          if (current.furniture[key] !== activeTool.item || nextFloors !== current.floors) {
             next = {
               ...current,
               floors: nextFloors,
-              furniture: { ...current.furniture, [key]: activeTool.item }
+              furniture: { ...current.furniture, [key]: activeTool.item },
+              furnitureFlip: nextFlip
+            };
+          }
+        } else if (activeTool.type === 'flip') {
+          if (current.furniture[key]) {
+            const nextFlip = { ...(current.furnitureFlip || {}) };
+            if (nextFlip[key]) delete nextFlip[key];
+            else nextFlip[key] = true;
+            next = {
+              ...current,
+              furnitureFlip: nextFlip
             };
           }
         } else if (activeTool.type === 'upgrade') {
@@ -271,7 +320,9 @@ export const BaseDesigner: React.FC = () => {
           if (current.furniture[key]) {
             const copyF = { ...current.furniture };
             delete copyF[key];
-            next = { ...current, furniture: copyF };
+            const copyFlip = { ...(current.furnitureFlip || {}) };
+            delete copyFlip[key];
+            next = { ...current, furniture: copyF, furnitureFlip: copyFlip };
           } else if (current.floors[key]) {
             const copyFl = { ...current.floors };
             delete copyFl[key];
@@ -420,7 +471,7 @@ export const BaseDesigner: React.FC = () => {
   };
 
   const handleDownloadPng = () => {
-    const dataUrl = exportBaseToPngDataUrl(activeLayout, viewMode, rotation, wallDisplay);
+    const dataUrl = exportBaseToPngDataUrl(activeLayout, viewMode, rotation, wallDisplay, false);
     if (!dataUrl) return;
     const link = document.createElement('a');
     link.href = dataUrl;
@@ -462,12 +513,13 @@ export const BaseDesigner: React.FC = () => {
     if (activeTool.type === 'pan') return 'Arrastra para mover la cámara';
     if (activeTool.type === 'erase') return 'Toca o arrastra sobre muebles, muros o suelos para demoler';
     if (activeTool.type === 'upgrade') return 'Toca suelos o muros existentes para subir +1 Tier';
+    if (activeTool.type === 'flip') return 'Toca cualquier cofre, mesa o defensa para invertir su orientación';
     if (activeTool.type === 'floor') return `Suelo ${TIER_META[activeTool.tier].shortName} — Toca o arrastra sobre casillas`;
     if (activeTool.type === 'edge') {
       const kindLabel = activeTool.kind === 'wall' ? 'Muro' : activeTool.kind === 'door' ? 'Puerta' : 'Ventana';
       return `${kindLabel} ${TIER_META[activeTool.tier].shortName} — Toca o arrastra sobre bordes`;
     }
-    return `${FURNITURE_BY_ID[activeTool.item]?.name || 'Objeto'} — Toca una casilla para colocar`;
+    return `${FURNITURE_BY_ID[activeTool.item]?.name || 'Objeto'} — Toca una casilla para colocar (toca de nuevo para girar)`;
   }, [activeTool]);
 
   return (
@@ -596,11 +648,23 @@ export const BaseDesigner: React.FC = () => {
         </div>
       </div>
 
+      {/* Contenedor del Lienzo y Paleta (soporta Pantalla Completa estilo juego) */}
+      <div
+        className={
+          isFullscreen
+            ? 'fixed inset-0 z-50 bg-[#0b120d] flex flex-col p-2 sm:p-3 gap-2.5'
+            : 'space-y-5'
+        }
+      >
       {/* 2. Lienzo Interactivo estilo Modo Construcción de Frostborn */}
-      <div className="relative rounded-2xl border-2 border-nordic-border bg-[#0c150f] shadow-2xl overflow-hidden">
+      <div
+        className={`relative rounded-2xl border-2 border-nordic-border bg-[#0c150f] shadow-2xl overflow-hidden ${
+          isFullscreen ? 'flex-1 flex flex-col min-h-0' : ''
+        }`}
+      >
         {/* HUD Superior Flotante */}
         <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          {/* Modo de Vista + Rotación + Corte de Muros */}
+          {/* Modo de Vista + Rotación + Corte de Muros + Vista Juego */}
           <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
             <div className="flex rounded-xl bg-[#0b1220]/90 border border-nordic-border p-1 backdrop-blur-md">
               <button
@@ -656,9 +720,25 @@ export const BaseDesigner: React.FC = () => {
                 </span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => setShowGrid((g) => !g)}
+              className={`px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-md flex items-center gap-1.5 transition-colors ${
+                !showGrid
+                  ? 'bg-emerald-950/90 border-emerald-400/60 text-emerald-200'
+                  : 'bg-[#0b1220]/90 border-nordic-border text-nordic-text hover:border-nordic-gold/50'
+              }`}
+              title="Ocultar o mostrar la cuadrícula para ver la base como dentro del juego"
+            >
+              {showGrid ? <Eye className="w-3.5 h-3.5 text-nordic-gold" /> : <EyeOff className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">
+                {showGrid ? 'Cuadrícula' : 'Vista Juego'}
+              </span>
+            </button>
           </div>
 
-          {/* Controles Undo / Redo / Zoom / Centrar */}
+          {/* Controles Undo / Redo / Zoom / Centrar / Pantalla Completa */}
           <div className="flex items-center gap-1.5 pointer-events-auto">
             <div className="flex items-center rounded-xl bg-[#0b1220]/90 border border-nordic-border p-1 backdrop-blur-md">
               <button
@@ -707,7 +787,17 @@ export const BaseDesigner: React.FC = () => {
                 className="p-1.5 rounded-lg text-nordic-text hover:text-nordic-gold"
                 title="Centrar vista"
               >
-                <Maximize2 className="w-3.5 h-3.5" />
+                <Compass className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsFullscreen((f) => !f)}
+                className={`p-1.5 rounded-lg transition-colors ${
+                  isFullscreen ? 'text-nordic-gold bg-white/10' : 'text-nordic-text hover:text-nordic-gold'
+                }`}
+                title={isFullscreen ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}
+              >
+                {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
@@ -716,7 +806,9 @@ export const BaseDesigner: React.FC = () => {
         {/* Canvas Container */}
         <div
           ref={canvasWrapperRef}
-          className="w-full h-[430px] sm:h-[520px] lg:h-[570px] relative select-none"
+          className={`w-full relative select-none ${
+            isFullscreen ? 'flex-1 min-h-0' : 'h-[430px] sm:h-[520px] lg:h-[570px]'
+          }`}
         >
           <canvas
             ref={canvasRef}
@@ -750,7 +842,11 @@ export const BaseDesigner: React.FC = () => {
       </div>
 
       {/* 3. Paleta de Construcción estilo Frostborn */}
-      <div className="bg-nordic-surface border border-nordic-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+      <div
+        className={`bg-nordic-surface border border-nordic-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 ${
+          isFullscreen ? 'max-h-[34vh] overflow-y-auto shrink-0' : ''
+        }`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Pestañas de Categoría */}
           <div className="flex flex-wrap gap-1.5">
@@ -768,6 +864,7 @@ export const BaseDesigner: React.FC = () => {
                 paletteTab === tab.id &&
                 activeTool.type !== 'erase' &&
                 activeTool.type !== 'upgrade' &&
+                activeTool.type !== 'flip' &&
                 activeTool.type !== 'pan';
               return (
                 <button
@@ -797,7 +894,7 @@ export const BaseDesigner: React.FC = () => {
             })}
           </div>
 
-          {/* Acciones Rápidas: Mejorar, Demoler, Mover */}
+          {/* Acciones Rápidas: Mejorar, Girar, Demoler, Mover */}
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
@@ -810,6 +907,19 @@ export const BaseDesigner: React.FC = () => {
             >
               <ArrowUpCircle className="w-3.5 h-3.5" />
               <span>Mejorar +1</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTool({ type: 'flip' })}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all ${
+                activeTool.type === 'flip'
+                  ? 'bg-cyan-400 text-black border-cyan-300 shadow-sm'
+                  : 'bg-nordic-card border-nordic-border text-cyan-300 hover:border-cyan-500/50'
+              }`}
+            >
+              <FlipHorizontal2 className="w-3.5 h-3.5" />
+              <span>Girar</span>
             </button>
 
             <button
@@ -875,41 +985,50 @@ export const BaseDesigner: React.FC = () => {
                   (activeTool.type === 'floor' && activeTool.tier === tier) ||
                   (activeTool.type === 'edge' && activeTool.tier === tier);
                 const unitCost = paletteTab === 'floors' ? meta.floorCost : meta.wallCost;
+                const previewSrc =
+                  paletteTab === 'floors'
+                    ? meta.floorSprite
+                    : selectedEdgeKind === 'door'
+                      ? meta.doorSprite
+                      : selectedEdgeKind === 'window'
+                        ? meta.windowSprite
+                        : meta.wallSprite;
 
                 return (
                   <button
                     key={tier}
                     type="button"
                     onClick={() => handleTierSelect(tier)}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
                       isSelected
                         ? 'bg-nordic-card border-2 border-nordic-gold shadow-md'
                         : 'bg-nordic-card/60 border-nordic-border hover:border-nordic-gold/40'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-runic font-bold text-xs text-nordic-text">
+                    <img
+                      src={previewSrc}
+                      alt={meta.shortName}
+                      className="w-11 h-11 object-contain flex-shrink-0 drop-shadow-md"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-runic font-bold text-xs text-nordic-text">
                         {meta.shortName}
-                      </span>
-                      <span
-                        className="w-3 h-3 rounded-full border border-white/30"
-                        style={{ backgroundColor: meta.color }}
-                      />
-                    </div>
-                    <p className="text-[10px] text-nordic-muted mb-2">{meta.raidNote}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {Object.entries(unitCost).map(([matId, amt]) => {
-                        const m = KNOWN_MATERIALS[matId];
-                        return (
-                          <span
-                            key={matId}
-                            className="inline-flex items-center gap-1 text-[10px] font-mono text-nordic-text bg-black/35 px-1.5 py-0.5 rounded"
-                          >
-                            <ItemIcon id={matId} fallbackEmoji={m?.icon || '📦'} size="xs" />
-                            x{amt}
-                          </span>
-                        );
-                      })}
+                      </div>
+                      <p className="text-[10px] text-nordic-muted mb-1.5 leading-tight">{meta.raidNote}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {Object.entries(unitCost).map(([matId, amt]) => {
+                          const m = KNOWN_MATERIALS[matId];
+                          return (
+                            <span
+                              key={matId}
+                              className="inline-flex items-center gap-1 text-[10px] font-mono text-nordic-text bg-black/35 px-1.5 py-0.5 rounded"
+                            >
+                              <ItemIcon id={matId} fallbackEmoji={m?.icon || '📦'} size="xs" />
+                              x{amt}
+                            </span>
+                          );
+                        })}
+                      </div>
                     </div>
                   </button>
                 );
@@ -934,11 +1053,10 @@ export const BaseDesigner: React.FC = () => {
                       : 'bg-nordic-card/60 border-nordic-border hover:border-nordic-gold/40'
                   }`}
                 >
-                  <ItemIcon
-                    id={item.spriteId}
-                    fallbackEmoji="📦"
-                    name={item.name}
-                    size="md"
+                  <img
+                    src={item.structureSprite}
+                    alt={item.name}
+                    className="w-11 h-11 object-contain flex-shrink-0 drop-shadow-md"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-xs text-nordic-text truncate">
@@ -963,6 +1081,7 @@ export const BaseDesigner: React.FC = () => {
             })}
           </div>
         )}
+      </div>
       </div>
 
       {/* 4. Resumen Defensivo + Coste Real vs Inventario */}
