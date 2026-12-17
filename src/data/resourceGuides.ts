@@ -2248,5 +2248,73 @@ export const RESOURCE_GUIDES: ResourceGuideEntry[] = [
       }
     ],
     proTip: 'Usa la pestaña "Altar de Odín" de esta app: fabricar Picos Fuertes y Espadas Verdes es la forma más barata de generar miles de puntos.'
+  },
+  {
+    id: 'meteorite_ingot',
+    name: 'Lingote de Meteorito',
+    nameEn: 'Meteorite Ingot',
+    category: 'rare',
+    icon: '🟣',
+    priority: 'keep_always',
+    summary: 'El metal púrpura de mayor dureza del endgame, indispensable para construir y mejorar la fortaleza al Tier 5 (Hierro Fortificado).',
+    howToGet: [
+      'Fundiendo Mineral de Meteorito en el Horno Avanzado',
+      'Zonas endgame, fisuras de Helheim y recompensas de temporada/eventos'
+    ],
+    uses: [
+      {
+        title: 'Muros de Hierro Fortificado (Tier 5)',
+        detail: 'Cada muro Tier 5 exige 10 Lingotes de Meteorito y resiste hasta 5 Bombas Nórdicas.',
+        tag: 'base'
+      },
+      {
+        title: 'Suelos de Hierro Fortificado (Tier 5)',
+        detail: 'Requiere 6 Lingotes de Meteorito junto a 12 Ladrillos Volcánicos por cada losa T5.',
+        tag: 'base'
+      }
+    ],
+    proTip: 'Reserva cada Lingote de Meteorito para cerrar únicamente los 4-9 cuadros de tu bóveda central T5.'
+  },
+  {
+    id: 'ancient_tree_plank',
+    name: 'Tabla de Árbol Antiguo',
+    nameEn: 'Ancient Tree Plank',
+    category: 'wood',
+    icon: '🪵',
+    priority: 'keep_always',
+    summary: 'Madera oscura veteada de fuego usada junto al Lingote de Meteorito para levantar muros de Hierro Fortificado Tier 5.',
+    howToGet: [
+      'Banco de Carpintero procesando Troncos de Árbol Antiguo',
+      'Bosques endgame del Norte / eventos de temporada'
+    ],
+    uses: [
+      {
+        title: 'Muros de Hierro Fortificado (Tier 5)',
+        detail: 'Se necesitan 6 Tablas de Árbol Antiguo y 10 Lingotes de Meteorito por cada pared o puerta T5.',
+        tag: 'base'
+      }
+    ],
+    proTip: 'Guarda los Troncos de Árbol Antiguo en un cofre seguro dentro del núcleo hasta tener suficiente Meteorito.'
+  },
+  {
+    id: 'brick',
+    name: 'Ladrillo Volcánico',
+    nameEn: 'Brick',
+    category: 'stone',
+    icon: '🧱',
+    priority: 'keep_always',
+    summary: 'Ladrillo refractario reforzado necesario para cimentar los suelos Tier 5 que soportan muros de Hierro Fortificado.',
+    howToGet: [
+      'Procesado en Mesa de Cantero / Horno con materiales minerales avanzados',
+      'Botín de jefes y cofres endgame de Frostborn'
+    ],
+    uses: [
+      {
+        title: 'Suelos Tier 5 (Hierro Fortificado)',
+        detail: 'Cada losa T5 consume 12 Ladrillos y 6 Lingotes de Meteorito, requisito previo para mejorar las paredes al Tier 5.',
+        tag: 'base'
+      }
+    ],
+    proTip: 'Mejora primero los suelos de tu cámara acorazada a T5; sin suelo T5 el juego no permite subir los muros adyacentes.'
   }
 ];

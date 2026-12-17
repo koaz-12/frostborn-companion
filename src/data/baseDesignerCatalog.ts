@@ -94,7 +94,7 @@ export const TIER_META: Record<StructureTier, TierMeta> = {
     doorSprite: './structures/door_2.png',
     windowSprite: './structures/window_2.png',
     wallCost: { limestone: 10, planks: 20 },
-    floorCost: { limestone: 5, planks: 10 }
+    floorCost: { limestone: 5, planks: 5 }
   },
   3: {
     tier: 3,
@@ -112,7 +112,7 @@ export const TIER_META: Record<StructureTier, TierMeta> = {
     doorSprite: './structures/door_3.png',
     windowSprite: './structures/window_3.png',
     wallCost: { stone_blocks: 20, maple_plank: 10 },
-    floorCost: { stone_blocks: 10, maple_plank: 5 }
+    floorCost: { stone_blocks: 15, iron_ingot: 10 }
   },
   4: {
     tier: 4,
@@ -130,7 +130,25 @@ export const TIER_META: Record<StructureTier, TierMeta> = {
     doorSprite: './structures/door_4.png',
     windowSprite: './structures/window_4.png',
     wallCost: { steel_plate: 20, tin_plate: 15 },
-    floorCost: { steel_plate: 10, tin_plate: 8 }
+    floorCost: { steel_plate: 15, iron_plate: 20 }
+  },
+  5: {
+    tier: 5,
+    name: 'Hierro Fortificado (Nivel 5)',
+    shortName: 'T5 Fortificado',
+    raidNote: 'Requiere 5 Bombas Nórdicas',
+    color: '#f59e0b',
+    wallTop: '#6b675f',
+    wallFront: '#47433e',
+    wallSide: '#2c2926',
+    floorLight: '#564e44',
+    floorDark: '#3f3831',
+    floorSprite: './structures/floor_5.png',
+    wallSprite: './structures/wall_5.png',
+    doorSprite: './structures/door_5.png',
+    windowSprite: './structures/window_5.png',
+    wallCost: { meteorite_ingot: 10, ancient_tree_plank: 6 },
+    floorCost: { brick: 12, meteorite_ingot: 6 }
   }
 };
 
@@ -459,6 +477,18 @@ export const FURNITURE_CATALOG: FurnitureDef[] = [
     requiresFloor: false,
     costs: { limestone: 15, planks: 10, rope: 4 },
     accentColor: '#38bdf8'
+  },
+  {
+    id: 'lamp',
+    name: 'Candelabro Nórdico',
+    shortLabel: 'Lámpara',
+    category: 'defense',
+    spriteId: 'copper_ingot',
+    structureSprite: './structures/furn_lamp.png',
+    footprintScale: 0.92,
+    requiresFloor: true,
+    costs: { copper_ingot: 2, bone_fastener: 6, sealing_wax: 4 },
+    accentColor: '#fbbf24'
   }
 ];
 
@@ -845,6 +875,7 @@ export interface BaseStats {
   defenseCount: number;
   totalMaterials: Record<string, number>;
   raidEstimate: {
+    t5WallsAndDoors: number;
     t4WallsAndDoors: number;
     t3WallsAndDoors: number;
     estimatedBombs: number;
@@ -862,8 +893,8 @@ function addCost(target: Record<string, number>, costs: Record<string, number>) 
 }
 
 export function calculateBaseStats(layout: BaseLayoutData): BaseStats {
-  const floorByTier: Record<StructureTier, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
-  const edgeByTier: Record<StructureTier, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  const floorByTier: Record<StructureTier, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  const edgeByTier: Record<StructureTier, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   const totalMaterials: Record<string, number> = {};
 
   let floorCount = 0;
@@ -901,11 +932,15 @@ export function calculateBaseStats(layout: BaseLayoutData): BaseStats {
     else defenseCount++;
   }
 
+  const t5WallsAndDoors = edgeByTier[5];
   const t4WallsAndDoors = edgeByTier[4];
   const t3WallsAndDoors = edgeByTier[3];
 
   // Realistic Frostborn breach estimate for a direct path to core
-  const estimatedBombs = t4WallsAndDoors > 0 ? Math.max(1, Math.ceil(t4WallsAndDoors / 8)) : 0;
+  const estimatedBombs =
+    t5WallsAndDoors * 5 > 0 || t4WallsAndDoors > 0
+      ? Math.max(1, Math.ceil(t4WallsAndDoors / 8) + Math.ceil((t5WallsAndDoors * 5) / 8))
+      : 0;
   const estimatedSledgehammers = t3WallsAndDoors > 0 ? Math.max(1, Math.ceil(t3WallsAndDoors / 10)) : 0;
   const estimatedLockpicks = chestCount;
 
@@ -914,6 +949,7 @@ export function calculateBaseStats(layout: BaseLayoutData): BaseStats {
     edgeByTier[2] * 3 +
     edgeByTier[3] * 8 +
     edgeByTier[4] * 22 +
+    edgeByTier[5] * 60 +
     defenseCount * 5;
 
   let defenseTierLabel = 'Campamento Inicial';
@@ -933,6 +969,7 @@ export function calculateBaseStats(layout: BaseLayoutData): BaseStats {
     defenseCount,
     totalMaterials,
     raidEstimate: {
+      t5WallsAndDoors,
       t4WallsAndDoors,
       t3WallsAndDoors,
       estimatedBombs,
@@ -985,7 +1022,7 @@ export function decodeBaseLayout(code: string): BaseLayoutData | null {
         const coords = parseTileKey(k);
         if (!coords) continue;
         const [r, c] = coords;
-        if (r >= 0 && r < size && c >= 0 && c < size && (v === 1 || v === 2 || v === 3 || v === 4)) {
+        if (r >= 0 && r < size && c >= 0 && c < size && (v === 1 || v === 2 || v === 3 || v === 4 || v === 5)) {
           cleanFloors[k] = v;
         }
       }
@@ -1003,7 +1040,7 @@ export function decodeBaseLayout(code: string): BaseLayoutData | null {
           c >= 0 &&
           c < size &&
           (v.kind === 'wall' || v.kind === 'door' || v.kind === 'window') &&
-          (v.tier === 1 || v.tier === 2 || v.tier === 3 || v.tier === 4)
+          (v.tier === 1 || v.tier === 2 || v.tier === 3 || v.tier === 4 || v.tier === 5)
         ) {
           cleanHWalls[k] = { kind: v.kind, tier: v.tier };
         }
@@ -1022,7 +1059,7 @@ export function decodeBaseLayout(code: string): BaseLayoutData | null {
           c >= 0 &&
           c <= size &&
           (v.kind === 'wall' || v.kind === 'door' || v.kind === 'window') &&
-          (v.tier === 1 || v.tier === 2 || v.tier === 3 || v.tier === 4)
+          (v.tier === 1 || v.tier === 2 || v.tier === 3 || v.tier === 4 || v.tier === 5)
         ) {
           cleanVWalls[k] = { kind: v.kind, tier: v.tier };
         }

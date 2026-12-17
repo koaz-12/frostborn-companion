@@ -19,7 +19,8 @@ import {
   unrotateEdge,
   unrotateTile
 } from '../src/components/family/baseDesignerRenderer';
-import { BaseGridPreset, CameraRotation } from '../src/types/baseDesigner';
+import { BaseGridPreset, BaseLayoutData, CameraRotation } from '../src/types/baseDesigner';
+import { simulateRaidBreach } from '../src/utils/raidPathfinder';
 
 describe('Frostborn Base Designer Catalog & Geometry', () => {
   it('builds all templates across all grid presets within valid coordinates', () => {
@@ -88,9 +89,18 @@ describe('Frostborn Base Designer Catalog & Geometry', () => {
     const itemsDir = path.resolve(process.cwd(), 'public/items');
     const structuresDir = path.resolve(process.cwd(), 'public/structures');
 
-    for (const tier of [1, 2, 3, 4] as const) {
+    for (const tier of [1, 2, 3, 4, 5] as const) {
       const tierMeta = TIER_META[tier];
-      for (const prefix of ['floor', 'wall', 'wall_low', 'door', 'window']) {
+      for (const prefix of [
+        'floor',
+        'wall',
+        'wall_low',
+        'pillar',
+        'pillar_low',
+        'door',
+        'door_open',
+        'window'
+      ]) {
         const filePath = path.join(structuresDir, `${prefix}_${tier}.png`);
         expect(fs.existsSync(filePath)).toBe(true);
         expect(fs.statSync(filePath).size).toBeGreaterThan(500);
@@ -101,6 +111,12 @@ describe('Frostborn Base Designer Catalog & Geometry', () => {
       for (const matId of Object.keys(tierMeta.floorCost)) {
         expect(KNOWN_MATERIALS[matId]).toBeDefined();
       }
+    }
+
+    for (const envName of ['env_tree_1', 'env_rock_1', 'env_wagon', 'char_viking']) {
+      const envPath = path.join(structuresDir, `${envName}.png`);
+      expect(fs.existsSync(envPath)).toBe(true);
+      expect(fs.statSync(envPath).size).toBeGreaterThan(500);
     }
 
     for (const item of FURNITURE_CATALOG) {
@@ -123,6 +139,67 @@ describe('Frostborn Base Designer Catalog & Geometry', () => {
     for (const matId of Object.keys(stats.totalMaterials)) {
       expect(KNOWN_MATERIALS[matId]).toBeDefined();
     }
+
+    const t5Layout: BaseLayoutData = {
+      id: 't5-check',
+      name: 'Búnker T5',
+      preset: 'compact_12',
+      size: 12,
+      updatedAt: Date.now(),
+      floors: { '4,4': 5 },
+      hWalls: {
+        '4,4': { kind: 'wall', tier: 5 },
+        '5,4': { kind: 'door', tier: 5 }
+      },
+      vWalls: {
+        '4,4': { kind: 'wall', tier: 5 },
+        '4,5': { kind: 'wall', tier: 5 }
+      },
+      furniture: { '4,4': 'massive_chest' },
+      furnitureFlip: {}
+    };
+    const t5Stats = calculateBaseStats(t5Layout);
+    expect(t5Stats.raidEstimate.t5WallsAndDoors).toBe(4);
+    expect(t5Stats.totalMaterials.meteorite_ingot).toBeGreaterThan(0);
+    expect(t5Stats.totalMaterials.ancient_tree_plank).toBeGreaterThan(0);
+    expect(t5Stats.totalMaterials.brick).toBeGreaterThan(0);
+  });
+
+  it('simulates Dijkstra raid breach cost accurately for sealed T4, sealed T5, and breached vaults', () => {
+    const makeVault = (tier: 4 | 5, openNorth = false): BaseLayoutData => ({
+      id: `vault-t${tier}`,
+      name: `Vault T${tier}`,
+      preset: 'compact_12',
+      size: 12,
+      updatedAt: Date.now(),
+      floors: { '4,4': tier },
+      hWalls: {
+        ...(openNorth ? {} : { '4,4': { kind: 'wall', tier } }),
+        '5,4': { kind: 'wall', tier }
+      },
+      vWalls: {
+        '4,4': { kind: 'wall', tier },
+        '4,5': { kind: 'wall', tier }
+      },
+      furniture: { '4,4': 'massive_chest' },
+      furnitureFlip: {}
+    });
+
+    const t4Res = simulateRaidBreach(makeVault(4), [4, 4]);
+    expect(t4Res).not.toBeNull();
+    expect(t4Res!.bombsNeeded).toBeGreaterThanOrEqual(1);
+    expect(t4Res!.breachedEdges.length).toBeGreaterThanOrEqual(1);
+
+    const t5Res = simulateRaidBreach(makeVault(5), [4, 4]);
+    expect(t5Res).not.toBeNull();
+    expect(t5Res!.bombsNeeded).toBeGreaterThanOrEqual(5);
+    expect(t5Res!.breachedEdges.length).toBeGreaterThanOrEqual(1);
+
+    const openRes = simulateRaidBreach(makeVault(5, true), [4, 4]);
+    expect(openRes).not.toBeNull();
+    expect(openRes!.bombsNeeded).toBe(0);
+    expect(openRes!.sledgehammersNeeded).toBe(0);
+    expect(openRes!.basicAxesNeeded).toBe(0);
   });
 
   it('round-trips encodeBaseLayout and decodeBaseLayout cleanly including furnitureFlip and rejects invalid input', () => {

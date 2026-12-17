@@ -3,6 +3,10 @@ import {
   ArrowUpCircle,
   Box,
   Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
   Code2,
   Compass,
   Copy,
@@ -12,17 +16,23 @@ import {
   Eraser,
   Eye,
   EyeOff,
+  Flame,
   FlipHorizontal2,
+  Footprints,
   Grid,
   Hammer,
   Layers,
   Maximize2,
   Minimize2,
+  Moon,
   Move,
   Plus,
   RotateCw,
   Shield,
   Sparkles,
+  Sun,
+  Sunset,
+  Swords,
   Trash2,
   Undo2,
   Redo2,
@@ -39,6 +49,7 @@ import {
   CameraRotation,
   EdgeKind,
   StructureTier,
+  TimeOfDay,
   ViewMode,
   WallDisplayMode
 } from '../../types/baseDesigner';
@@ -55,6 +66,7 @@ import {
 import { KNOWN_MATERIALS } from '../../constants/materials';
 import { useBaseDesignerStore } from '../../stores/useBaseDesignerStore';
 import { useInventoryStore } from '../../stores/useInventoryStore';
+import { simulateRaidBreach } from '../../utils/raidPathfinder';
 import { ItemIcon } from '../common/ItemIcon';
 import {
   CameraState,
@@ -63,12 +75,16 @@ import {
   pickCanvasTarget,
   preloadStructureSprites,
   renderBaseCanvas,
-  subscribeStructureSprites
+  renderMinimapCanvas,
+  rotateTile,
+  subscribeStructureSprites,
+  unrotateTile,
+  WalkState
 } from './baseDesignerRenderer';
 
 type PaletteTab = 'floors' | 'edges' | 'storage' | 'station' | 'defense';
 
-const TIERS: StructureTier[] = [1, 2, 3, 4];
+const TIERS: StructureTier[] = [1, 2, 3, 4, 5];
 
 export const BaseDesigner: React.FC = () => {
   const {
@@ -99,13 +115,23 @@ export const BaseDesigner: React.FC = () => {
   // Camera & View State
   const [viewMode, setViewMode] = useState<ViewMode>('iso');
   const [rotation, setRotation] = useState<CameraRotation>(0);
-  const [wallDisplay, setWallDisplay] = useState<WallDisplayMode>('full');
+  const [wallDisplay, setWallDisplay] = useState<WallDisplayMode>('xray');
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('day');
+  const [livingFire, setLivingFire] = useState<boolean>(true);
+  const [animTimeMs, setAnimTimeMs] = useState<number>(() => Date.now());
   const [showGrid, setShowGrid] = useState<boolean>(true);
+  const [showMinimap, setShowMinimap] = useState<boolean>(true);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [zoom, setZoom] = useState<number>(() =>
     activeLayout.size >= 24 ? 0.68 : activeLayout.size >= 16 ? 0.95 : 1.15
   );
   const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  // Interactive Modes: Walk with Viking & Raid Simulation
+  const [walkMode, setWalkMode] = useState<boolean>(false);
+  const [walkPos, setWalkPos] = useState<WalkState | null>(null);
+  const [raidMode, setRaidMode] = useState<boolean>(false);
+  const [raidTargetTile, setRaidTargetTile] = useState<[number, number] | null>(null);
 
   // Active Tool & Build Palette State
   const [paletteTab, setPaletteTab] = useState<PaletteTab>('edges');
@@ -137,6 +163,7 @@ export const BaseDesigner: React.FC = () => {
   // Refs for Canvas & Pointer Gestures
   const canvasWrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const canvasSizeRef = useRef<{ width: number; height: number }>({ width: 800, height: 520 });
   const dragModeRef = useRef<'none' | 'paint' | 'pan'>('none');
   const panStartRef = useRef<{ clientX: number; clientY: number; offsetX: number; offsetY: number }>({
@@ -152,6 +179,11 @@ export const BaseDesigner: React.FC = () => {
 
   const stats = useMemo(() => calculateBaseStats(activeLayout), [activeLayout]);
 
+  const raidResult = useMemo(
+    () => (raidMode ? simulateRaidBreach(activeLayout, raidTargetTile ?? undefined) : null),
+    [raidMode, activeLayout, raidTargetTile]
+  );
+
   const cameraState: CameraState = useMemo(
     () => ({
       offsetX: offset.x,
@@ -160,9 +192,11 @@ export const BaseDesigner: React.FC = () => {
       rotation,
       viewMode,
       wallDisplay,
-      showGrid
+      showGrid,
+      timeOfDay,
+      animTimeMs: livingFire ? animTimeMs : 0
     }),
-    [offset.x, offset.y, zoom, rotation, viewMode, wallDisplay, showGrid]
+    [offset.x, offset.y, zoom, rotation, viewMode, wallDisplay, showGrid, timeOfDay, livingFire, animTimeMs]
   );
 
   // Recenter camera automatically when switching design size
@@ -177,9 +211,26 @@ export const BaseDesigner: React.FC = () => {
 
   useEffect(() => {
     setTempName(activeLayout.name);
-  }, [activeLayout.id, activeLayout.name]);
+    setRaidTargetTile(null);
+    if (walkMode) {
+      setWalkPos({
+        r: activeLayout.size - 1,
+        c: Math.floor(activeLayout.size / 2),
+        facingFlip: false
+      });
+    }
+  }, [activeLayout.id, activeLayout.name, activeLayout.size, walkMode]);
 
-  // Draw Canvas whenever layout, camera, hover, or activeTool changes
+  // Subtle ~20fps animation loop for living sparks, smoke & glowing runes
+  useEffect(() => {
+    if (!livingFire) return;
+    const timer = window.setInterval(() => {
+      setAnimTimeMs(Date.now());
+    }, 55);
+    return () => window.clearInterval(timer);
+  }, [livingFire]);
+
+  // Draw Canvas whenever layout, camera, hover, walkPos, or raidResult changes
   const redraw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -195,9 +246,88 @@ export const BaseDesigner: React.FC = () => {
 
     ctx.save();
     ctx.scale(dpr, dpr);
-    renderBaseCanvas(ctx, width, height, activeLayout, cameraState, hoverTarget, activeTool);
+    renderBaseCanvas(
+      ctx,
+      width,
+      height,
+      activeLayout,
+      cameraState,
+      hoverTarget,
+      activeTool,
+      walkPos,
+      raidResult
+    );
     ctx.restore();
-  }, [activeLayout, cameraState, hoverTarget, activeTool]);
+  }, [activeLayout, cameraState, hoverTarget, activeTool, walkPos, raidResult]);
+
+  // Draw Circular Minimap Radar
+  useEffect(() => {
+    if (!showMinimap) return;
+    const mc = minimapCanvasRef.current;
+    if (!mc) return;
+    const ctx = mc.getContext('2d');
+    if (!ctx) return;
+    renderMinimapCanvas(ctx, 128, activeLayout, rotation, walkPos, raidResult);
+  }, [showMinimap, activeLayout, rotation, walkPos, raidResult]);
+
+  // Move Viking in screen-space coordinates (respects camera rotation & walls/doors)
+  const moveVikingScreen = useCallback(
+    (sDr: number, sDc: number) => {
+      setWalkPos((prev) => {
+        const cur = prev || { r: activeLayout.size - 1, c: Math.floor(activeLayout.size / 2), facingFlip: false };
+        const { size } = activeLayout;
+        const [frr, frc] = rotateTile(cur.r, cur.c, size, rotation);
+        const nrr = frr + sDr;
+        const nrc = frc + sDc;
+        if (nrr < 0 || nrr >= size || nrc < 0 || nrc >= size) return cur;
+        const [nr, nc] = unrotateTile(nrr, nrc, size, rotation);
+
+        // Check crossing edge between (cur.r, cur.c) and (nr, nc)
+        const edge =
+          nr === cur.r + 1
+            ? activeLayout.hWalls[`${nr},${cur.c}`]
+            : nr === cur.r - 1
+              ? activeLayout.hWalls[`${cur.r},${cur.c}`]
+              : nc === cur.c + 1
+                ? activeLayout.vWalls[`${cur.r},${nc}`]
+                : activeLayout.vWalls[`${cur.r},${cur.c}`];
+
+        if (edge && edge.kind !== 'door') {
+          return cur;
+        }
+        return {
+          r: nr,
+          c: nc,
+          facingFlip: sDc < 0 ? true : sDc > 0 ? false : cur.facingFlip
+        };
+      });
+    },
+    [activeLayout, rotation]
+  );
+
+  // Keyboard WASD / Arrow navigation while Walk mode is active
+  useEffect(() => {
+    if (!walkMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        moveVikingScreen(-1, 0);
+      } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        moveVikingScreen(1, 0);
+      } else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        moveVikingScreen(0, -1);
+      } else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        moveVikingScreen(0, 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [walkMode, moveVikingScreen]);
 
   useEffect(() => {
     redraw();
@@ -405,6 +535,7 @@ export const BaseDesigner: React.FC = () => {
     lastPaintedKeyRef.current = null;
 
     const { px, py } = getLocalCanvasPoint(e);
+    const pickTool: BaseTool = walkMode || raidMode ? { type: 'pan' } : activeTool;
     const target = pickCanvasTarget(
       px,
       py,
@@ -412,9 +543,29 @@ export const BaseDesigner: React.FC = () => {
       canvasSizeRef.current.height,
       activeLayout,
       cameraState,
-      activeTool
+      pickTool
     );
     setHoverTarget(target);
+
+    if (walkMode && target && target.kind === 'tile') {
+      const cur = walkPos || { r: activeLayout.size - 1, c: Math.floor(activeLayout.size / 2) };
+      const [crr, crc] = rotateTile(cur.r, cur.c, activeLayout.size, rotation);
+      const [trr, trc] = rotateTile(target.r, target.c, activeLayout.size, rotation);
+      const dR = trr - crr;
+      const dC = trc - crc;
+      if (Math.abs(dR) >= Math.abs(dC) && dR !== 0) {
+        moveVikingScreen(dR > 0 ? 1 : -1, 0);
+      } else if (dC !== 0) {
+        moveVikingScreen(0, dC > 0 ? 1 : -1);
+      }
+      return;
+    }
+
+    if (raidMode && target && target.kind === 'tile') {
+      setRaidTargetTile([target.r, target.c]);
+      return;
+    }
+
     if (target) applyToolToTarget(target);
   };
 
@@ -430,6 +581,7 @@ export const BaseDesigner: React.FC = () => {
     }
 
     const { px, py } = getLocalCanvasPoint(e);
+    const pickTool: BaseTool = walkMode || raidMode ? { type: 'pan' } : activeTool;
     const target = pickCanvasTarget(
       px,
       py,
@@ -437,11 +589,11 @@ export const BaseDesigner: React.FC = () => {
       canvasSizeRef.current.height,
       workingLayoutRef.current,
       cameraState,
-      activeTool
+      pickTool
     );
     setHoverTarget(target);
 
-    if (dragModeRef.current === 'paint' && target) {
+    if (!walkMode && !raidMode && dragModeRef.current === 'paint' && target) {
       applyToolToTarget(target);
     }
   };
@@ -471,7 +623,7 @@ export const BaseDesigner: React.FC = () => {
   };
 
   const handleDownloadPng = () => {
-    const dataUrl = exportBaseToPngDataUrl(activeLayout, viewMode, rotation, wallDisplay, false);
+    const dataUrl = exportBaseToPngDataUrl(activeLayout, viewMode, rotation, wallDisplay, false, timeOfDay);
     if (!dataUrl) return;
     const link = document.createElement('a');
     link.href = dataUrl;
@@ -510,6 +662,8 @@ export const BaseDesigner: React.FC = () => {
   );
 
   const toolHintText = useMemo(() => {
+    if (walkMode) return 'Modo Pasear: Usa WASD / Flechas o la cruceta para caminar (las puertas abren solas)';
+    if (raidMode) return 'Simulador Raid: Toca cualquier cofre o sala para calcular la brecha más barata';
     if (activeTool.type === 'pan') return 'Arrastra para mover la cámara';
     if (activeTool.type === 'erase') return 'Toca o arrastra sobre muebles, muros o suelos para demoler';
     if (activeTool.type === 'upgrade') return 'Toca suelos o muros existentes para subir +1 Tier';
@@ -520,7 +674,7 @@ export const BaseDesigner: React.FC = () => {
       return `${kindLabel} ${TIER_META[activeTool.tier].shortName} — Toca o arrastra sobre bordes`;
     }
     return `${FURNITURE_BY_ID[activeTool.item]?.name || 'Objeto'} — Toca una casilla para colocar (toca de nuevo para girar)`;
-  }, [activeTool]);
+  }, [activeTool, walkMode, raidMode]);
 
   return (
     <div className="space-y-5">
@@ -658,22 +812,22 @@ export const BaseDesigner: React.FC = () => {
       >
       {/* 2. Lienzo Interactivo estilo Modo Construcción de Frostborn */}
       <div
-        className={`relative rounded-2xl border-2 border-nordic-border bg-[#0c150f] shadow-2xl overflow-hidden ${
+        className={`relative rounded-2xl border-2 border-[#35485c] bg-[#0c150f] shadow-2xl overflow-hidden ${
           isFullscreen ? 'flex-1 flex flex-col min-h-0' : ''
         }`}
       >
-        {/* HUD Superior Flotante */}
+        {/* HUD Superior Flotante estilo Kefir */}
         <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          {/* Modo de Vista + Rotación + Corte de Muros + Vista Juego */}
+          {/* Modo de Vista + Rotación + Rayos X + Ambiente + Pasear + Raid */}
           <div className="flex flex-wrap items-center gap-1.5 pointer-events-auto">
-            <div className="flex rounded-xl bg-[#0b1220]/90 border border-nordic-border p-1 backdrop-blur-md">
+            <div className="flex rounded-xl bg-[#14202c]/90 border border-[#3a4f63] p-1 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setViewMode('iso')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                   viewMode === 'iso'
                     ? 'bg-nordic-gold text-black shadow-sm'
-                    : 'text-nordic-muted hover:text-nordic-text'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <Box className="w-3.5 h-3.5" />
@@ -685,7 +839,7 @@ export const BaseDesigner: React.FC = () => {
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                   viewMode === '2d'
                     ? 'bg-nordic-gold text-black shadow-sm'
-                    : 'text-nordic-muted hover:text-nordic-text'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 <Grid className="w-3.5 h-3.5" />
@@ -696,27 +850,31 @@ export const BaseDesigner: React.FC = () => {
             <button
               type="button"
               onClick={() => setRotation((r) => ((r + 1) % 4) as CameraRotation)}
-              className="px-2.5 py-1.5 rounded-xl bg-[#0b1220]/90 border border-nordic-border text-xs text-nordic-text hover:border-nordic-gold/50 backdrop-blur-md flex items-center gap-1.5"
+              className="px-2.5 py-1.5 rounded-xl bg-[#14202c]/90 border border-[#3a4f63] text-xs text-slate-100 hover:border-nordic-gold/70 backdrop-blur-md flex items-center gap-1.5"
               title="Rotar cámara 90 grados"
             >
               <RotateCw className="w-3.5 h-3.5 text-nordic-gold" />
-              <span className="hidden sm:inline">Rotar {rotation * 90}°</span>
+              <span className="hidden sm:inline">{rotation * 90}°</span>
             </button>
 
             {viewMode === 'iso' && (
               <button
                 type="button"
-                onClick={() => setWallDisplay((m) => (m === 'full' ? 'low' : 'full'))}
+                onClick={() =>
+                  setWallDisplay((m) => (m === 'xray' ? 'full' : m === 'full' ? 'low' : 'xray'))
+                }
                 className={`px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-md flex items-center gap-1.5 transition-colors ${
-                  wallDisplay === 'low'
-                    ? 'bg-sky-950/90 border-sky-400/60 text-sky-200'
-                    : 'bg-[#0b1220]/90 border-nordic-border text-nordic-text hover:border-nordic-gold/50'
+                  wallDisplay === 'xray'
+                    ? 'bg-cyan-950/90 border-cyan-400/60 text-cyan-200'
+                    : wallDisplay === 'low'
+                      ? 'bg-sky-950/90 border-sky-400/60 text-sky-200'
+                      : 'bg-[#14202c]/90 border-[#3a4f63] text-slate-100 hover:border-nordic-gold/70'
                 }`}
-                title="Alternar entre muros altos y muros bajos para ver cofres detrás"
+                title="Cambiar entre Rayos X (muros transparentes cerca del puntero), Muros Altos y Muros Bajos"
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">
-                  {wallDisplay === 'low' ? 'Muros Bajos' : 'Muros Altos'}
+                  {wallDisplay === 'xray' ? 'Rayos X' : wallDisplay === 'low' ? 'Muros Bajos' : 'Muros Altos'}
                 </span>
               </button>
             )}
@@ -727,25 +885,107 @@ export const BaseDesigner: React.FC = () => {
               className={`px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-md flex items-center gap-1.5 transition-colors ${
                 !showGrid
                   ? 'bg-emerald-950/90 border-emerald-400/60 text-emerald-200'
-                  : 'bg-[#0b1220]/90 border-nordic-border text-nordic-text hover:border-nordic-gold/50'
+                  : 'bg-[#14202c]/90 border-[#3a4f63] text-slate-100 hover:border-nordic-gold/70'
               }`}
-              title="Ocultar o mostrar la cuadrícula para ver la base como dentro del juego"
+              title="Ocultar o mostrar la cuadrícula para ver la base como en partida"
             >
               {showGrid ? <Eye className="w-3.5 h-3.5 text-nordic-gold" /> : <EyeOff className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">
-                {showGrid ? 'Cuadrícula' : 'Vista Juego'}
+              <span className="hidden sm:inline">{showGrid ? 'Cuadrícula' : 'Vista Juego'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setTimeOfDay((t) => (t === 'day' ? 'dusk' : t === 'dusk' ? 'night' : 'day'))
+              }
+              className={`px-2.5 py-1.5 rounded-xl border text-xs backdrop-blur-md flex items-center gap-1.5 transition-colors ${
+                timeOfDay === 'night'
+                  ? 'bg-indigo-950/90 border-indigo-400/60 text-indigo-200'
+                  : timeOfDay === 'dusk'
+                    ? 'bg-amber-950/90 border-amber-400/60 text-amber-200'
+                    : 'bg-[#14202c]/90 border-[#3a4f63] text-slate-100 hover:border-nordic-gold/70'
+              }`}
+              title="Cambiar iluminación: Día / Atardecer / Noche de Raid"
+            >
+              {timeOfDay === 'night' ? (
+                <Moon className="w-3.5 h-3.5" />
+              ) : timeOfDay === 'dusk' ? (
+                <Sunset className="w-3.5 h-3.5" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 text-nordic-gold" />
+              )}
+              <span className="hidden md:inline">
+                {timeOfDay === 'night' ? 'Noche' : timeOfDay === 'dusk' ? 'Ocaso' : 'Día'}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLivingFire((f) => !f)}
+              className={`p-1.5 rounded-xl border text-xs backdrop-blur-md transition-colors ${
+                livingFire
+                  ? 'bg-orange-950/85 border-orange-400/60 text-orange-300'
+                  : 'bg-[#14202c]/90 border-[#3a4f63] text-slate-400'
+              }`}
+              title="Activar/desactivar chispas de fuego y humo en hornos"
+            >
+              <Flame className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setWalkMode((w) => {
+                  const nextW = !w;
+                  if (nextW) {
+                    setWalkPos({
+                      r: activeLayout.size - 1,
+                      c: Math.floor(activeLayout.size / 2),
+                      facingFlip: false
+                    });
+                  } else {
+                    setWalkPos(null);
+                  }
+                  return nextW;
+                });
+              }}
+              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold backdrop-blur-md flex items-center gap-1.5 transition-colors ${
+                walkMode
+                  ? 'bg-amber-500 text-black border-amber-300 shadow-md'
+                  : 'bg-[#14202c]/90 border-[#3a4f63] text-amber-200 hover:border-amber-400/60'
+              }`}
+              title="Caminar con tu vikingo por la base y probar puertas automáticas"
+            >
+              <Footprints className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Pasear</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setRaidMode((rm) => !rm);
+                if (!raidMode) setRaidTargetTile(null);
+              }}
+              className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold backdrop-blur-md flex items-center gap-1.5 transition-colors ${
+                raidMode
+                  ? 'bg-rose-600 text-white border-rose-400 shadow-md'
+                  : 'bg-[#14202c]/90 border-[#3a4f63] text-rose-300 hover:border-rose-400/60'
+              }`}
+              title="Simular ruta más barata de asedio Anti-Raid hasta tus cofres"
+            >
+              <Swords className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Simular Raid</span>
             </button>
           </div>
 
           {/* Controles Undo / Redo / Zoom / Centrar / Pantalla Completa */}
           <div className="flex items-center gap-1.5 pointer-events-auto">
-            <div className="flex items-center rounded-xl bg-[#0b1220]/90 border border-nordic-border p-1 backdrop-blur-md">
+            <div className="flex items-center rounded-xl bg-[#14202c]/90 border border-[#3a4f63] p-1 backdrop-blur-md">
               <button
                 type="button"
                 onClick={undo}
                 disabled={past.length === 0}
-                className="p-1.5 rounded-lg text-nordic-text hover:text-nordic-gold disabled:opacity-35 disabled:pointer-events-none"
+                className="p-1.5 rounded-lg text-slate-200 hover:text-nordic-gold disabled:opacity-35 disabled:pointer-events-none"
                 title="Deshacer"
               >
                 <Undo2 className="w-4 h-4" />
@@ -754,29 +994,29 @@ export const BaseDesigner: React.FC = () => {
                 type="button"
                 onClick={redo}
                 disabled={future.length === 0}
-                className="p-1.5 rounded-lg text-nordic-text hover:text-nordic-gold disabled:opacity-35 disabled:pointer-events-none"
+                className="p-1.5 rounded-lg text-slate-200 hover:text-nordic-gold disabled:opacity-35 disabled:pointer-events-none"
                 title="Rehacer"
               >
                 <Redo2 className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex items-center rounded-xl bg-[#0b1220]/90 border border-nordic-border p-1 backdrop-blur-md">
+            <div className="flex items-center rounded-xl bg-[#14202c]/90 border border-[#3a4f63] p-1 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setZoom((z) => Math.max(0.42, Number((z - 0.14).toFixed(2))))}
-                className="p-1.5 rounded-lg text-nordic-text hover:text-nordic-gold"
+                className="p-1.5 rounded-lg text-slate-200 hover:text-nordic-gold"
                 title="Alejar zoom"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
-              <span className="text-[11px] font-mono text-nordic-muted px-1.5 hidden sm:inline">
+              <span className="text-[11px] font-mono text-slate-300 px-1.5 hidden sm:inline">
                 {Math.round(zoom * 100)}%
               </span>
               <button
                 type="button"
                 onClick={() => setZoom((z) => Math.min(2.2, Number((z + 0.14).toFixed(2))))}
-                className="p-1.5 rounded-lg text-nordic-text hover:text-nordic-gold"
+                className="p-1.5 rounded-lg text-slate-200 hover:text-nordic-gold"
                 title="Acercar zoom"
               >
                 <ZoomIn className="w-4 h-4" />
@@ -784,7 +1024,7 @@ export const BaseDesigner: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleCenterCamera()}
-                className="p-1.5 rounded-lg text-nordic-text hover:text-nordic-gold"
+                className="p-1.5 rounded-lg text-slate-200 hover:text-nordic-gold"
                 title="Centrar vista"
               >
                 <Compass className="w-3.5 h-3.5" />
@@ -793,7 +1033,7 @@ export const BaseDesigner: React.FC = () => {
                 type="button"
                 onClick={() => setIsFullscreen((f) => !f)}
                 className={`p-1.5 rounded-lg transition-colors ${
-                  isFullscreen ? 'text-nordic-gold bg-white/10' : 'text-nordic-text hover:text-nordic-gold'
+                  isFullscreen ? 'text-nordic-gold bg-white/10' : 'text-slate-200 hover:text-nordic-gold'
                 }`}
                 title={isFullscreen ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'}
               >
@@ -802,6 +1042,83 @@ export const BaseDesigner: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Minimapa Circular Nórdico estilo Kefir */}
+        <div className="absolute top-14 right-3 z-10 flex flex-col items-end gap-1 pointer-events-auto">
+          {showMinimap ? (
+            <div className="relative group">
+              <canvas
+                ref={minimapCanvasRef}
+                width={128}
+                height={128}
+                onClick={() => handleCenterCamera()}
+                title="Minimapa de Base (clic para centrar cámara)"
+                className="w-[104px] h-[104px] sm:w-[128px] sm:h-[128px] rounded-full shadow-2xl cursor-pointer"
+              />
+              <button
+                type="button"
+                onClick={() => setShowMinimap(false)}
+                title="Ocultar minimapa"
+                className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#14202c] border border-[#4a5f74] text-slate-300 hover:text-white flex items-center justify-center text-[10px]"
+              >
+                ×
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowMinimap(true)}
+              className="px-2 py-1 rounded-lg bg-[#14202c]/90 border border-[#3a4f63] text-[10px] text-slate-300 hover:text-nordic-gold"
+            >
+              Radar
+            </button>
+          )}
+        </div>
+
+        {/* Cruceta Táctil Compacta en Modo Pasear */}
+        {walkMode && (
+          <div className="absolute bottom-3 left-3 z-10 grid grid-cols-3 gap-1 w-28 h-28 pointer-events-auto bg-[#14202c]/80 p-1.5 rounded-2xl border border-[#3a4f63] backdrop-blur-md">
+            <div />
+            <button
+              type="button"
+              onClick={() => moveVikingScreen(-1, 0)}
+              className="rounded-lg bg-[#203042] hover:bg-nordic-gold hover:text-black text-white flex items-center justify-center active:scale-95"
+              title="Arriba (W)"
+            >
+              <ChevronUp className="w-4 h-4" />
+            </button>
+            <div />
+            <button
+              type="button"
+              onClick={() => moveVikingScreen(0, -1)}
+              className="rounded-lg bg-[#203042] hover:bg-nordic-gold hover:text-black text-white flex items-center justify-center active:scale-95"
+              title="Izquierda (A)"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <div className="rounded-lg bg-black/40 flex items-center justify-center text-[10px] text-amber-300 font-bold">
+              ⚔️
+            </div>
+            <button
+              type="button"
+              onClick={() => moveVikingScreen(0, 1)}
+              className="rounded-lg bg-[#203042] hover:bg-nordic-gold hover:text-black text-white flex items-center justify-center active:scale-95"
+              title="Derecha (D)"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+            <div />
+            <button
+              type="button"
+              onClick={() => moveVikingScreen(1, 0)}
+              className="rounded-lg bg-[#203042] hover:bg-nordic-gold hover:text-black text-white flex items-center justify-center active:scale-95"
+              title="Abajo (S)"
+            >
+              <ChevronDown className="w-4 h-4" />
+            </button>
+            <div />
+          </div>
+        )}
 
         {/* Canvas Container */}
         <div
@@ -825,25 +1142,68 @@ export const BaseDesigner: React.FC = () => {
           />
         </div>
 
-        {/* Barra Inferior Flotante de Estado de Herramienta */}
-        <div className="bg-[#09101c]/95 border-t border-nordic-border px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-nordic-text font-medium flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            {toolHintText}
-          </span>
-          <span className="text-[11px] text-nordic-muted font-mono">
-            {hoverTarget
-              ? hoverTarget.kind === 'tile'
-                ? `Casilla [${hoverTarget.r + 1}, ${hoverTarget.c + 1}]`
-                : `Borde ${hoverTarget.axis === 'h' ? 'H' : 'V'} [${hoverTarget.r + 1}, ${hoverTarget.c + 1}]`
-              : 'Clic derecho o "Mover" para desplazar cámara'}
-          </span>
+        {/* Barra Inferior Flotante de Estado + Reporte Anti-Raid */}
+        <div className="bg-[#121c26]/95 border-t border-[#35485c] px-4 py-2 space-y-1.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-slate-100 font-medium flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              {toolHintText}
+            </span>
+            <span className="text-[11px] text-slate-400 font-mono">
+              {hoverTarget
+                ? hoverTarget.kind === 'tile'
+                  ? `Casilla [${hoverTarget.r + 1}, ${hoverTarget.c + 1}]`
+                  : `Borde ${hoverTarget.axis === 'h' ? 'H' : 'V'} [${hoverTarget.r + 1}, ${hoverTarget.c + 1}]`
+                : 'Clic derecho o "Mover" para desplazar cámara'}
+            </span>
+          </div>
+
+          {raidMode && (
+            <div className="pt-1.5 border-t border-[#29394a] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              {raidResult ? (
+                <>
+                  <span className="text-rose-300 font-semibold">
+                    🎯 Ruta más débil hasta {FURNITURE_BY_ID[raidResult.targetItemId]?.name || 'objetivo'}:
+                  </span>
+                  {raidResult.bombsNeeded === 0 &&
+                  raidResult.sledgehammersNeeded === 0 &&
+                  raidResult.basicAxesNeeded === 0 ? (
+                    <span className="px-2 py-0.5 rounded bg-rose-950/90 border border-rose-500 text-rose-200 font-bold">
+                      ⚠️ ¡Brecha abierta! El atacante entra sin romper muros
+                    </span>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2 font-mono">
+                      {raidResult.bombsNeeded > 0 && (
+                        <span className="px-2 py-0.5 rounded bg-rose-950/80 border border-rose-500/50 text-rose-200">
+                          💣 {raidResult.bombsNeeded} Bombas Nórdicas
+                        </span>
+                      )}
+                      {raidResult.sledgehammersNeeded > 0 && (
+                        <span className="px-2 py-0.5 rounded bg-amber-950/80 border border-amber-500/50 text-amber-200">
+                          🔨 {raidResult.sledgehammersNeeded} Mazos (T3)
+                        </span>
+                      )}
+                      {raidResult.basicAxesNeeded > 0 && (
+                        <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-200">
+                          🪓 {raidResult.basicAxesNeeded} Hachas (T1/T2)
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <span className="text-slate-400">
+                  Coloca al menos un cofre o toca cualquier casilla para simular un ataque enemigo.
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* 3. Paleta de Construcción estilo Frostborn */}
+      {/* 3. Paleta de Construcción estilo Kefir */}
       <div
-        className={`bg-nordic-surface border border-nordic-border rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 ${
+        className={`bg-[#15202b] border border-[#35485c] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 ${
           isFullscreen ? 'max-h-[34vh] overflow-y-auto shrink-0' : ''
         }`}
       >
@@ -978,7 +1338,7 @@ export const BaseDesigner: React.FC = () => {
               </div>
             )}
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
               {TIERS.map((tier) => {
                 const meta = TIER_META[tier];
                 const isSelected =
@@ -1109,7 +1469,7 @@ export const BaseDesigner: React.FC = () => {
               Resistencia Raid
             </span>
             <strong className="text-sm sm:text-base font-mono text-sky-300">
-              {stats.raidEstimate.t4WallsAndDoors} muros T4 ({stats.raidEstimate.t3WallsAndDoors} T3)
+              {stats.raidEstimate.t5WallsAndDoors} T5 • {stats.raidEstimate.t4WallsAndDoors} T4 ({stats.raidEstimate.t3WallsAndDoors} T3)
             </strong>
           </div>
           <div className="bg-nordic-card/80 border border-nordic-border rounded-xl p-3">

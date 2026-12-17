@@ -1,6 +1,6 @@
 export type BaseGridPreset = 'compact_12' | 'official_16' | 'family_4';
 
-export type StructureTier = 1 | 2 | 3 | 4;
+export type StructureTier = 1 | 2 | 3 | 4 | 5;
 
 export type EdgeKind = 'wall' | 'door' | 'window';
 
@@ -35,7 +35,8 @@ export type FurnitureId =
   | 'meat_rack'
   | 'crow_tower'
   | 'horse_stall'
-  | 'fire_trap';
+  | 'fire_trap'
+  | 'lamp';
 
 export interface BaseLayoutData {
   id: string;
@@ -66,7 +67,9 @@ export type BaseTool =
 
 export type ViewMode = 'iso' | '2d';
 
-export type WallDisplayMode = 'full' | 'low';
+export type WallDisplayMode = 'xray' | 'full' | 'low';
+
+export type TimeOfDay = 'day' | 'dusk' | 'night';
 
 export type CameraRotation = 0 | 1 | 2 | 3;
 

@@ -65,6 +65,19 @@ const WALL_TIERS: WallTierDef[] = [
       steel_plate: 20,
       tin_plate: 15
     }
+  },
+  {
+    tier: 5,
+    name: 'Hierro Fortificado (T5)',
+    durability: 'T5 • 5 Bombas',
+    icon: '👑',
+    color: 'text-amber-300',
+    borderColor: 'border-amber-500/45',
+    bgGrad: 'from-amber-950/35 to-nordic-card',
+    costs: {
+      meteorite_ingot: 10,
+      ancient_tree_plank: 6
+    }
   }
 ];
 
@@ -73,7 +86,8 @@ export const WallCostCalculator: React.FC = () => {
     1: 0,
     2: 0,
     3: 0,
-    4: 0
+    4: 0,
+    5: 0
   });
 
   const [splitByFour, setSplitByFour] = useState<boolean>(true);
@@ -92,7 +106,7 @@ export const WallCostCalculator: React.FC = () => {
   };
 
   const handleReset = () => {
-    setQuantities({ 1: 0, 2: 0, 3: 0, 4: 0 });
+    setQuantities({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 });
   };
 
   // Calcular materiales agregados
@@ -187,7 +201,7 @@ export const WallCostCalculator: React.FC = () => {
         </div>
 
         {/* Tier Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           {WALL_TIERS.map(tierDef => {
             const qty = quantities[tierDef.tier] || 0;
 
