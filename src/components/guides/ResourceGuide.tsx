@@ -13,7 +13,7 @@ import {
   ResourcePriority,
   ResourceUseTag
 } from '../../types';
-import { ItemIcon } from '../common/ItemIcon';
+import { ItemIcon, ItemSlot, ItemSlotTone } from '../common/ItemIcon';
 import {
   Search,
   X,
@@ -73,16 +73,27 @@ const EFFICIENCY_ORDER: Record<ItemDonation['efficiencyRating'], number> = {
   low: 3
 };
 
-const CATEGORY_LABELS: Record<ResourceGuideCategory | 'all', { label: string; emoji: string }> = {
+const CATEGORY_LABELS: Record<
+  ResourceGuideCategory | 'all',
+  { label: string; spriteId?: string; emoji: string }
+> = {
   all: { label: 'Todos', emoji: '📦' },
-  cloth: { label: 'Tela y Cuero', emoji: '🪢' },
-  metal: { label: 'Metales y Piezas', emoji: '⛓️' },
-  wood: { label: 'Maderas', emoji: '🪵' },
-  stone: { label: 'Piedra', emoji: '🪨' },
-  rare: { label: 'Alquimia y Raros', emoji: '🧪' },
-  consumable: { label: 'Comida y Curación', emoji: '🩹' },
-  dungeon: { label: 'Odín y Mazmorras', emoji: '🏛️' },
-  special: { label: 'Especiales', emoji: '🎖️' }
+  cloth: { label: 'Tela y Cuero', spriteId: 'rope', emoji: '🪢' },
+  metal: { label: 'Metales y Piezas', spriteId: 'chain', emoji: '⛓️' },
+  wood: { label: 'Maderas', spriteId: 'planks', emoji: '🪵' },
+  stone: { label: 'Piedra', spriteId: 'stone_blocks', emoji: '🪨' },
+  rare: { label: 'Alquimia y Raros', spriteId: 'sealing_wax', emoji: '🧪' },
+  consumable: { label: 'Comida y Curación', spriteId: 'bandage', emoji: '🩹' },
+  dungeon: { label: 'Odín y Mazmorras', spriteId: 'gold_pendant', emoji: '🏛️' },
+  special: { label: 'Especiales', spriteId: 'influencePoints', emoji: '🎖️' }
+};
+
+const getResourceSlotTone = (res: ResourceGuideEntry): ItemSlotTone => {
+  if (res.priority === 'high_value') return 'gold';
+  if (res.category === 'dungeon') return 'epic';
+  if (res.category === 'rare') return 'rare';
+  if (res.priority === 'keep_always') return 'uncommon';
+  return 'common';
 };
 
 const PRIORITY_META: Record<
@@ -399,7 +410,7 @@ export const ResourceGuide: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Intro & Accesos Rápidos */}
-      <div className="bg-nordic-surface rounded-2xl border border-nordic-border p-5 shadow-lg space-y-4">
+      <div className="nordic-panel rounded-2xl p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 className="font-runic font-bold text-lg sm:text-xl text-nordic-text flex items-center gap-2">
@@ -450,7 +461,7 @@ export const ResourceGuide: React.FC = () => {
       </div>
 
       {/* Buscador y Filtros */}
-      <div className="bg-nordic-surface rounded-2xl border border-nordic-border p-4 shadow-md space-y-3.5">
+      <div className="nordic-panel rounded-2xl p-4 space-y-3.5">
         {/* Barra de búsqueda + Toggle Maestría + Filtro de Prioridad */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div className="lg:col-span-6 relative">
@@ -523,11 +534,15 @@ export const ResourceGuide: React.FC = () => {
                 onClick={() => setSelectedCategory(catKey)}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all border ${
                   isActive
-                    ? 'bg-nordic-gold text-black font-bold border-nordic-gold shadow-sm'
-                    : 'bg-nordic-card text-nordic-muted hover:text-nordic-text border-nordic-border'
+                    ? 'nordic-tab-active border-nordic-gold'
+                    : 'bg-nordic-card/80 text-nordic-muted hover:text-nordic-text border-nordic-border'
                 }`}
               >
-                <span>{meta.emoji}</span>
+                {meta.spriteId ? (
+                  <ItemIcon id={meta.spriteId} fallbackEmoji={meta.emoji} size="xs" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
                 <span>{meta.label}</span>
               </button>
             );
@@ -617,15 +632,20 @@ export const ResourceGuide: React.FC = () => {
                     openResourceModal(res);
                   }
                 }}
-                className="group bg-nordic-surface hover:bg-nordic-card/80 rounded-2xl border border-nordic-border hover:border-nordic-gold/60 p-4 cursor-pointer transition-all shadow-sm hover:shadow-lg flex flex-col justify-between gap-3 text-left"
+                className="group nordic-panel hover:border-nordic-gold/60 rounded-2xl p-4 cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-nordic-gold flex flex-col justify-between gap-3 text-left"
               >
                 <div className="space-y-2.5">
                   {/* Header */}
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="p-2 rounded-xl bg-nordic-card border border-nordic-border/80 group-hover:border-nordic-gold/50 flex items-center justify-center min-w-[48px] min-h-[48px] transition-colors">
-                        <ItemIcon id={res.id} fallbackEmoji={res.icon} name={res.name} size="md" />
-                      </span>
+                      <ItemSlot
+                        id={res.id}
+                        fallbackEmoji={res.icon}
+                        name={res.name}
+                        size="md"
+                        tone={getResourceSlotTone(res)}
+                        className="group-hover:scale-105 transition-transform"
+                      />
                       <div className="min-w-0">
                         <h3 className="font-bold text-sm text-nordic-text group-hover:text-nordic-gold transition-colors truncate">
                           {res.name}
@@ -734,14 +754,13 @@ export const ResourceGuide: React.FC = () => {
             {/* Cabecera del Modal */}
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-nordic-border">
               <div className="flex items-center gap-3.5">
-                <span className="p-2.5 rounded-2xl bg-nordic-card border border-nordic-gold/40 shadow-inner flex items-center justify-center min-w-[64px] min-h-[64px]">
-                  <ItemIcon
-                    id={selectedResource.id}
-                    fallbackEmoji={selectedResource.icon}
-                    name={selectedResource.name}
-                    size="lg"
-                  />
-                </span>
+                <ItemSlot
+                  id={selectedResource.id}
+                  fallbackEmoji={selectedResource.icon}
+                  name={selectedResource.name}
+                  size="xl"
+                  tone={getResourceSlotTone(selectedResource)}
+                />
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-lg sm:text-xl font-runic font-bold text-nordic-text">
@@ -921,15 +940,14 @@ export const ResourceGuide: React.FC = () => {
                         >
                           {/* Header del ítem crafteable */}
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5">
-                              <span className="p-1.5 rounded-lg bg-nordic-card border border-nordic-border flex items-center justify-center min-w-[44px] min-h-[44px]">
-                                <ItemIcon
-                                  id={item.id}
-                                  fallbackEmoji={item.icon || '⚔️'}
-                                  name={item.name}
-                                  size="md"
-                                />
-                              </span>
+                            <div className="flex items-center gap-3">
+                              <ItemSlot
+                                id={item.id}
+                                fallbackEmoji={item.icon || '⚔️'}
+                                name={item.name}
+                                size="md"
+                                tone={item.rarity}
+                              />
                               <div>
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <span className="font-bold text-xs sm:text-sm text-nordic-text">

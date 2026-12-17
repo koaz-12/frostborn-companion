@@ -9,7 +9,7 @@ import classesDataRaw from '../../data/classes.json';
 import { ItemDonation, ClassData, ClassBase, Rarity } from '../../types';
 import { KNOWN_MATERIALS, RARITY_COLORS } from '../../constants/materials';
 import { RESOURCE_GUIDES } from '../../data/resourceGuides';
-import { ItemIcon } from '../common/ItemIcon';
+import { ItemIcon, ItemSlot } from '../common/ItemIcon';
 import {
   Flame,
   Search,
@@ -19,7 +19,10 @@ import {
   Award,
   Crown,
   Zap,
-  Info
+  Info,
+  Target,
+  Scale,
+  BookOpen
 } from 'lucide-react';
 
 const itemsData = itemsDataRaw.items as ItemDonation[];
@@ -96,24 +99,24 @@ export const AltarCalculator: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-nordic-surface via-nordic-card to-nordic-surface border border-nordic-border p-6 shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="nordic-hero p-5 sm:p-6">
+        <div className="absolute -right-12 -top-12 w-72 h-72 bg-amber-500/12 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-2xl">⚔️</span>
-              <h1 className="text-2xl sm:text-3xl font-runic font-bold text-nordic-text">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <ItemSlot id="mastery_points" fallbackEmoji="🔥" name="Altar de Odín" size="lg" tone="gold" />
+            <div>
+              <h1 className="text-xl sm:text-3xl font-runic font-bold text-nordic-text leading-tight">
                 Altar de Odín & Maestría
               </h1>
+              <p className="text-xs sm:text-sm text-nordic-muted max-w-2xl mt-1">
+                Optimiza el sacrificio de armas y armaduras para ganar Puntos de Maestría, subir niveles de clase y desbloquear talentos nórdicos.
+              </p>
             </div>
-            <p className="text-sm text-nordic-muted max-w-2xl">
-              Optimiza el sacrificio de armas y armaduras para ganar Puntos de Maestría, subir niveles de clase y desbloquear talentos nórdicos.
-            </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-xl bg-nordic-surface border border-nordic-gold/40 text-nordic-gold text-xs font-mono font-medium flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+          <div className="flex items-center gap-2 self-start md:self-center">
+            <span className="px-3 py-2 rounded-xl bg-nordic-surface/90 border border-nordic-gold/40 text-nordic-gold text-xs font-mono font-bold flex items-center gap-1.5">
+              <Flame className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
               Altar Activo
             </span>
           </div>
@@ -121,41 +124,41 @@ export const AltarCalculator: React.FC = () => {
       </div>
 
       {/* Selector de Modo: Inverso vs Directo vs Catálogo */}
-      <div className="grid grid-cols-3 gap-2 bg-nordic-surface p-1.5 rounded-2xl border border-nordic-border">
+      <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl nordic-tab-rail">
         <button
           onClick={() => setAltarMode('inverse')}
-          className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 ${
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 ${
             altarMode === 'inverse'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>🎯</span>
-          <span>Optimizador de Donación</span>
+          <Target className="w-4 h-4" />
+          <span>Optimizador</span>
         </button>
 
         <button
           onClick={() => setAltarMode('direct')}
-          className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 ${
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 ${
             altarMode === 'direct'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>⚖️</span>
-          <span>Calculador de Lote ({altarBatch.length})</span>
+          <Scale className="w-4 h-4" />
+          <span>Lote ({altarBatch.length})</span>
         </button>
 
         <button
           onClick={() => setAltarMode('catalog')}
-          className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 ${
+          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-medium transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 ${
             altarMode === 'catalog'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>📖</span>
-          <span>Catálogo de Ítems</span>
+          <BookOpen className="w-4 h-4" />
+          <span>Catálogo ({itemsData.length})</span>
         </button>
       </div>
 
@@ -344,9 +347,13 @@ export const AltarCalculator: React.FC = () => {
                       {/* Header del ítem */}
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-3">
-                          <span className="p-2 rounded-xl bg-nordic-card border border-nordic-border flex items-center justify-center min-w-[48px] min-h-[48px]">
-                            <ItemIcon id={plan.item.id} fallbackEmoji={plan.item.icon || '⚔️'} name={plan.item.name} size="md" />
-                          </span>
+                          <ItemSlot
+                            id={plan.item.id}
+                            fallbackEmoji={plan.item.icon || '⚔️'}
+                            name={plan.item.name}
+                            size="md"
+                            tone={plan.item.rarity}
+                          />
                           <div>
                             <div className="flex items-center gap-2">
                               <h4 className="font-bold text-sm text-nordic-text">
@@ -519,9 +526,13 @@ export const AltarCalculator: React.FC = () => {
                   className="bg-nordic-surface rounded-xl border border-nordic-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="p-1.5 rounded-lg bg-nordic-card border border-nordic-border flex items-center justify-center min-w-[40px] min-h-[40px]">
-                      <ItemIcon id={item.id} fallbackEmoji={item.icon || '⚔️'} name={item.name} size="md" />
-                    </span>
+                    <ItemSlot
+                      id={item.id}
+                      fallbackEmoji={item.icon || '⚔️'}
+                      name={item.name}
+                      size="md"
+                      tone={item.rarity}
+                    />
                     <div>
                       <h4 className="font-semibold text-sm text-nordic-text">
                         {item.name}
@@ -638,9 +649,13 @@ export const AltarCalculator: React.FC = () => {
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="flex items-center gap-3">
-                      <span className="p-1.5 bg-nordic-card rounded-xl border border-nordic-border flex items-center justify-center min-w-[44px] min-h-[44px]">
-                        <ItemIcon id={item.id} fallbackEmoji={item.icon || '⚔️'} name={item.name} size="md" />
-                      </span>
+                      <ItemSlot
+                        id={item.id}
+                        fallbackEmoji={item.icon || '⚔️'}
+                        name={item.name}
+                        size="md"
+                        tone={item.rarity}
+                      />
                       <div>
                         <h4 className="font-bold text-sm text-nordic-text">{item.name}</h4>
                         <span className={`text-[10px] px-2 py-0.5 rounded font-semibold uppercase ${rarityStyle.badge}`}>

@@ -4,7 +4,7 @@ import { calculateDistrictCost, calculateInventoryProgress } from '../../lib/cal
 import districtsDataRaw from '../../data/districts.json';
 import { KNOWN_MATERIALS } from '../../constants/materials';
 import { DistrictLevel } from '../../types';
-import { ItemIcon } from '../common/ItemIcon';
+import { ItemIcon, ItemSlot } from '../common/ItemIcon';
 import {
   Sparkles,
   CheckCircle2,
@@ -22,7 +22,11 @@ import {
   Ticket,
   Search,
   Share2,
-  MapPin
+  MapPin,
+  ScrollText,
+  ClipboardList,
+  Package,
+  Unlock
 } from 'lucide-react';
 
 const districtsData = (districtsDataRaw.levels as unknown) as DistrictLevel[];
@@ -241,33 +245,34 @@ export const DistrictCalculator: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-nordic-surface via-nordic-card to-nordic-surface border border-nordic-border p-6 shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-nordic-gold/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="nordic-hero p-5 sm:p-6">
+        <div className="absolute -right-12 -top-12 w-72 h-72 bg-nordic-gold/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -left-12 -bottom-16 w-64 h-64 bg-nordic-ice/8 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-2xl">🏛️</span>
-              <h1 className="text-2xl sm:text-3xl font-runic font-bold text-nordic-text">
-                Calculadora del Distrito de Nuevo Heim
+          <div className="flex items-start sm:items-center gap-3.5">
+            <ItemSlot id="influencePoints" fallbackEmoji="🏛️" name="Distrito de Nuevo Heim" size="lg" tone="gold" />
+            <div>
+              <h1 className="text-xl sm:text-3xl font-runic font-bold text-nordic-text leading-tight">
+                Distrito de Nuevo Heim
               </h1>
+              <p className="text-xs sm:text-sm text-nordic-muted max-w-2xl mt-1">
+                Niveles oficiales 1 a 184 con materiales exactos del Carro del Transportista, tickets de omisión e impuestos.
+              </p>
             </div>
-            <p className="text-sm text-nordic-muted max-w-2xl">
-              Datos verificados de la Wiki Oficial de Frostborn: niveles 1 a 184 con materiales exactos del Carro del Transportista y tasa de impuestos.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start md:self-center">
             <button
               onClick={() => setShowInfluenceModal(true)}
-              className="px-3 py-1.5 rounded-xl bg-nordic-card hover:bg-nordic-surface border border-nordic-ice/40 text-nordic-ice hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors shadow-sm"
+              className="px-3 py-2 rounded-xl bg-nordic-card/90 hover:bg-nordic-surface border border-nordic-ice/40 text-nordic-ice hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
               title="Aprende cómo conseguir Puntos de Influencia en Frostborn"
             >
               <HelpCircle className="w-3.5 h-3.5 text-nordic-ice" />
               ¿Cómo conseguir Influencia?
             </button>
-            <span className="px-3 py-1.5 rounded-xl bg-nordic-surface border border-nordic-gold/40 text-nordic-gold text-xs font-mono font-medium flex items-center gap-1.5">
+            <span className="px-3 py-2 rounded-xl bg-nordic-surface/90 border border-nordic-gold/40 text-nordic-gold text-xs font-mono font-bold flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
-              184 Niveles Oficiales
+              184 Niveles
             </span>
           </div>
         </div>
@@ -529,61 +534,53 @@ export const DistrictCalculator: React.FC = () => {
       </div>
 
       {/* Tabs de Submódulos: 4 Vistas */}
-      <div className="flex border-b border-nordic-border gap-2 overflow-x-auto scrollbar-none">
+      <div className="flex overflow-x-auto gap-1.5 p-1.5 rounded-2xl nordic-tab-rail scrollbar-none">
         <button
           onClick={() => setActiveSubTab('stepByStep')}
-          className={`pb-3 px-4 text-sm font-medium transition-all whitespace-nowrap relative ${
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2 ${
             activeSubTab === 'stepByStep'
-              ? 'text-nordic-gold font-semibold'
-              : 'text-nordic-muted hover:text-nordic-text'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>📜 Donaciones Nivel por Nivel</span>
-          {activeSubTab === 'stepByStep' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-nordic-gold rounded-full" />
-          )}
+          <ScrollText className="w-4 h-4" />
+          <span>Nivel por Nivel</span>
         </button>
 
         <button
           onClick={() => setActiveSubTab('shopping')}
-          className={`pb-3 px-4 text-sm font-medium transition-all whitespace-nowrap relative ${
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2 ${
             activeSubTab === 'shopping'
-              ? 'text-nordic-gold font-semibold'
-              : 'text-nordic-muted hover:text-nordic-text'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>📋 Materiales Acumulados ({progressResult.breakdown.length})</span>
-          {activeSubTab === 'shopping' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-nordic-gold rounded-full" />
-          )}
+          <ClipboardList className="w-4 h-4" />
+          <span>Materiales Acumulados ({progressResult.breakdown.length})</span>
         </button>
 
         <button
           onClick={() => setActiveSubTab('inventory')}
-          className={`pb-3 px-4 text-sm font-medium transition-all whitespace-nowrap relative ${
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2 ${
             activeSubTab === 'inventory'
-              ? 'text-nordic-gold font-semibold'
-              : 'text-nordic-muted hover:text-nordic-text'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>📦 Mi Inventario en Cofres</span>
-          {activeSubTab === 'inventory' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-nordic-gold rounded-full" />
-          )}
+          <Package className="w-4 h-4" />
+          <span>Mi Inventario en Cofres</span>
         </button>
 
         <button
           onClick={() => setActiveSubTab('unlocks')}
-          className={`pb-3 px-4 text-sm font-medium transition-all whitespace-nowrap relative ${
+          className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-2 ${
             activeSubTab === 'unlocks'
-              ? 'text-nordic-gold font-semibold'
-              : 'text-nordic-muted hover:text-nordic-text'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>🔓 Desbloqueos ({costResult.unlocks.length})</span>
-          {activeSubTab === 'unlocks' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-nordic-gold rounded-full" />
-          )}
+          <Unlock className="w-4 h-4" />
+          <span>Desbloqueos ({costResult.unlocks.length})</span>
         </button>
       </div>
 
@@ -596,8 +593,10 @@ export const DistrictCalculator: React.FC = () => {
           <div ref={inspectorRef} className="bg-gradient-to-r from-nordic-surface via-nordic-card to-nordic-surface rounded-2xl border-2 border-nordic-gold/60 p-5 shadow-xl space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="text-3xl p-2.5 rounded-xl bg-nordic-card border border-nordic-border">
-                  🔍
+                <span className="rpg-slot-frame rpg-slot-frame-gold">
+                  <span className="rpg-slot w-11 h-11">
+                    <Search className="w-5 h-5 text-nordic-gold" />
+                  </span>
                 </span>
                 <div>
                   <h3 className="font-runic font-bold text-lg text-nordic-text flex items-center gap-2">
@@ -1223,9 +1222,13 @@ export const DistrictCalculator: React.FC = () => {
                       {/* Cabecera del material con ItemIcon, categoría y lugar de farmeo */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-3">
-                          <span className="p-2 rounded-xl bg-nordic-card/90 border border-nordic-border/60 shadow-sm flex items-center justify-center min-w-[44px] min-h-[44px]">
-                            <ItemIcon id={item.materialId} fallbackEmoji={icon} name={name} size="md" />
-                          </span>
+                          <ItemSlot
+                            id={item.materialId}
+                            fallbackEmoji={icon}
+                            name={name}
+                            size="md"
+                            tone={isDone ? 'uncommon' : meta?.category === 'rare' ? 'rare' : 'default'}
+                          />
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="text-sm font-bold text-nordic-text block">

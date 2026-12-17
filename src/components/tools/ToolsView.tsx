@@ -11,7 +11,7 @@ import {
   Image
 } from 'lucide-react';
 import { RESOURCE_GUIDES } from '../../data/resourceGuides';
-import { ItemIcon } from '../common/ItemIcon';
+import { ItemSlot } from '../common/ItemIcon';
 
 export const ToolsView: React.FC = () => {
   const { exportAppState, importAppState } = useInventoryStore();
@@ -73,18 +73,19 @@ export const ToolsView: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-nordic-surface via-nordic-card to-nordic-surface border border-nordic-border p-6 shadow-xl relative overflow-hidden">
+      <div className="nordic-hero p-5 sm:p-6">
+        <div className="absolute -right-12 -top-12 w-72 h-72 bg-nordic-gold/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-2xl">⏱️</span>
-              <h1 className="text-2xl sm:text-3xl font-runic font-bold text-nordic-text">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <ItemSlot id="gears" fallbackEmoji="⚙️" name="Utilidades" size="lg" tone="gold" />
+            <div>
+              <h1 className="text-xl sm:text-3xl font-runic font-bold text-nordic-text leading-tight">
                 Utilidades & Respaldos
               </h1>
+              <p className="text-xs sm:text-sm text-nordic-muted max-w-2xl mt-1">
+                Temporizadores de reinicio de eventos, respaldos de datos de tu campamento y galería de sprites offline.
+              </p>
             </div>
-            <p className="text-sm text-nordic-muted max-w-2xl">
-              Temporizadores de reinicio de eventos, respaldos de datos de tu campamento y configuración sin conexión.
-            </p>
           </div>
         </div>
       </div>
@@ -240,13 +241,14 @@ export const ToolsView: React.FC = () => {
               {RESOURCE_GUIDES.map(mat => (
                 <div
                   key={mat.id}
-                  className="bg-nordic-card/60 border border-nordic-border rounded-xl p-2.5 flex flex-col items-center text-center gap-1.5 hover:border-nordic-gold/50 transition-colors"
+                  className="bg-nordic-card/60 border border-nordic-border rounded-xl p-2.5 flex flex-col items-center text-center gap-2 hover:border-nordic-gold/50 transition-colors"
                 >
-                  <ItemIcon
+                  <ItemSlot
                     id={mat.id}
                     fallbackEmoji={mat.icon}
                     name={mat.name}
-                    size="lg"
+                    size="md"
+                    tone={mat.priority === 'high_value' ? 'gold' : mat.category === 'dungeon' ? 'epic' : 'default'}
                   />
                   <div className="font-semibold text-[11px] text-nordic-text truncate w-full" title={mat.name}>
                     {mat.name}

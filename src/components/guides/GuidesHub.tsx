@@ -13,9 +13,10 @@ import {
   ChevronDown,
   ChevronUp,
   Check,
-  RotateCcw
+  RotateCcw,
+  Anchor
 } from 'lucide-react';
-import { ItemIcon } from '../common/ItemIcon';
+import { ItemIcon, ItemSlot } from '../common/ItemIcon';
 import { ResourceGuide } from './ResourceGuide';
 
 const guidesData = guidesDataRaw.guides as GuideSection[];
@@ -92,23 +93,23 @@ export const GuidesHub: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-nordic-surface via-nordic-card to-nordic-surface border border-nordic-border p-6 shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-nordic-ice/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="nordic-hero p-5 sm:p-6">
+        <div className="absolute -right-12 -top-12 w-72 h-72 bg-nordic-ice/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-2xl">📖</span>
-              <h1 className="text-2xl sm:text-3xl font-runic font-bold text-nordic-text">
-                Guías & Estrategia Nórdica
+          <div className="flex items-start sm:items-center gap-3.5">
+            <ItemSlot id="rune_of_power" fallbackEmoji="📖" name="Guías Nórdicas" size="lg" tone="rare" />
+            <div>
+              <h1 className="text-xl sm:text-3xl font-runic font-bold text-nordic-text leading-tight">
+                Guías & Enciclopedia Nórdica
               </h1>
+              <p className="text-xs sm:text-sm text-nordic-muted max-w-2xl mt-1">
+                Utilidades y crafteos de Puntos de Maestría por recurso, tácticas del Sanctum de Odín, 20 tumbas, builds de clases y PvP.
+              </p>
             </div>
-            <p className="text-sm text-nordic-muted max-w-2xl">
-              Enciclopedia completa de utilidades de recursos, tácticas del Sanctum de Odín, mecánicas de las 20 tumbas, builds de clases, PvP y defensa en asedios.
-            </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-xl bg-nordic-surface border border-nordic-ice/40 text-nordic-ice text-xs font-mono font-medium flex items-center gap-1.5">
+          <div className="flex items-center gap-2 self-start md:self-center">
+            <span className="px-3 py-2 rounded-xl bg-nordic-surface/90 border border-nordic-ice/40 text-nordic-ice text-xs font-mono font-bold flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5" />
               Base de Conocimiento
             </span>
@@ -116,17 +117,17 @@ export const GuidesHub: React.FC = () => {
         </div>
       </div>
 
-      {/* Category Tabs */}
-      <div className="flex overflow-x-auto gap-2 p-1.5 bg-nordic-surface rounded-2xl border border-nordic-border scrollbar-none">
+      {/* Category Tabs (Zero Emojis — Official Frostborn Sprites & Icons) */}
+      <div className="flex overflow-x-auto gap-1.5 p-1.5 rounded-2xl nordic-tab-rail scrollbar-none">
         <button
           onClick={() => setActiveCategory('resources')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeCategory === 'resources'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <ItemIcon id="rope" fallbackEmoji="🪢" name="Guía de Recursos" size="sm" />
+          <ItemIcon id="rope" fallbackEmoji="🪢" name="Guía de Recursos" size="xs" />
           <span>Guía de Recursos</span>
         </button>
 
@@ -134,11 +135,11 @@ export const GuidesHub: React.FC = () => {
           onClick={() => setActiveCategory('sanctum')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeCategory === 'sanctum'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>⚡</span>
+          <Zap className="w-4 h-4" />
           <span>Sanctum de Odín</span>
         </button>
 
@@ -146,47 +147,47 @@ export const GuidesHub: React.FC = () => {
           onClick={() => setActiveCategory('tombs')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeCategory === 'tombs'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>🏺</span>
-          <span>Tumbas (Tombs)</span>
+          <Skull className="w-4 h-4" />
+          <span>Tumbas</span>
         </button>
 
         <button
           onClick={() => setActiveCategory('classes')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeCategory === 'classes'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>🛡️</span>
-          <span>Builds de Clases & Meta</span>
+          <Shield className="w-4 h-4" />
+          <span>Builds & Meta</span>
         </button>
 
         <button
           onClick={() => setActiveCategory('events')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeCategory === 'events'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>🚢</span>
-          <span>Barcos, Guarida & Forja</span>
+          <Anchor className="w-4 h-4" />
+          <span>Barcos & Forja</span>
         </button>
 
         <button
           onClick={() => setActiveCategory('pvp')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeCategory === 'pvp'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>⚔️</span>
+          <Sword className="w-4 h-4" />
           <span>PvP & Raids</span>
         </button>
 
@@ -197,11 +198,11 @@ export const GuidesHub: React.FC = () => {
           }}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeCategory === 'district'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <ItemIcon id="influencePoints" fallbackEmoji="🎖️" name="Distrito e Influencia" size="sm" />
+          <ItemIcon id="influencePoints" fallbackEmoji="🎖️" name="Distrito e Influencia" size="xs" />
           <span>Distrito & Influencia</span>
         </button>
       </div>

@@ -6,8 +6,13 @@ import {
   CheckCircle2,
   ChevronRight,
   Check,
-  Edit2
+  Edit2,
+  Castle,
+  Users,
+  Package,
+  Clock
 } from 'lucide-react';
+import { ItemIcon, ItemSlot } from '../common/ItemIcon';
 import { WallCostCalculator } from './WallCostCalculator';
 import { RaidCalculator } from './RaidCalculator';
 
@@ -69,58 +74,60 @@ export const FamilyView: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-nordic-surface via-nordic-card to-nordic-surface border border-nordic-border p-6 shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-nordic-gold/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="nordic-hero p-5 sm:p-6">
+        <div className="absolute -right-12 -top-12 w-72 h-72 bg-nordic-gold/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">🏰</span>
-              {editingName ? (
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={tempName}
-                    onChange={(e) => setTempName(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSaveName()}
-                    className="bg-nordic-surface border border-nordic-gold rounded-lg px-3 py-1 text-lg font-runic font-bold text-nordic-gold focus:outline-none"
-                    autoFocus
-                  />
-                  <button
-                    onClick={handleSaveName}
-                    className="p-1.5 rounded-lg bg-nordic-gold text-black font-bold text-xs"
-                  >
-                    Guardar
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <h1 className="text-2xl sm:text-3xl font-runic font-bold text-nordic-text">
-                    {familyName}
-                  </h1>
-                  <button
-                    onClick={() => {
-                      setTempName(familyName);
-                      setEditingName(true);
-                    }}
-                    className="text-nordic-muted hover:text-nordic-gold transition-colors p-1"
-                    title="Editar nombre de la familia"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
+          <div className="flex items-start sm:items-center gap-3.5">
+            <ItemSlot id="strong_shield_sword" fallbackEmoji="🏰" name="Base Familiar" size="lg" tone="gold" />
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                {editingName ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={tempName}
+                      onChange={(e) => setTempName(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handleSaveName()}
+                      className="bg-nordic-surface border border-nordic-gold rounded-lg px-3 py-1 text-lg font-runic font-bold text-nordic-gold focus:outline-none"
+                      autoFocus
+                    />
+                    <button
+                      onClick={handleSaveName}
+                      className="p-1.5 rounded-lg bg-nordic-gold text-black font-bold text-xs"
+                    >
+                      Guardar
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-xl sm:text-3xl font-runic font-bold text-nordic-text leading-tight">
+                      {familyName}
+                    </h1>
+                    <button
+                      onClick={() => {
+                        setTempName(familyName);
+                        setEditingName(true);
+                      }}
+                      className="text-nordic-muted hover:text-nordic-gold transition-colors p-1"
+                      title="Editar nombre de la familia"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-nordic-muted max-w-2xl">
+                Planificación táctica de base de 4 parcelas, coste de muros, simulador de asedios y control del escudo familiar.
+              </p>
             </div>
-            <p className="text-sm text-nordic-muted max-w-2xl">
-              Planificación táctica de base de 4 parcelas, composiciones de combate PvP/PvE, guía de almacenamiento seguro y control de asedios.
-            </p>
           </div>
 
           {/* Estado del Escudo de Protección */}
           <div className="flex items-center gap-3 self-start md:self-center">
-            <div className={`p-3 rounded-xl border flex items-center gap-2.5 ${
+            <div className={`px-3.5 py-2.5 rounded-xl border flex items-center gap-2.5 ${
               shieldEndTime && shieldEndTime > Date.now()
-                ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300'
-                : 'bg-rose-950/30 border-rose-800/50 text-rose-300'
+                ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-300'
+                : 'bg-rose-950/35 border-rose-500/40 text-rose-300'
             }`}>
               <Shield className="w-5 h-5 flex-shrink-0" />
               <div>
@@ -137,16 +144,16 @@ export const FamilyView: React.FC = () => {
       </div>
 
       {/* Main Category Sub-Tabs */}
-      <div className="flex overflow-x-auto gap-2 p-1.5 bg-nordic-surface rounded-2xl border border-nordic-border scrollbar-none">
+      <div className="flex overflow-x-auto gap-1.5 p-1.5 rounded-2xl nordic-tab-rail scrollbar-none">
         <button
           onClick={() => setActiveTab('layouts')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeTab === 'layouts'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>🏰</span>
+          <Castle className="w-4 h-4" />
           <span>Plantillas de Base</span>
         </button>
 
@@ -154,11 +161,11 @@ export const FamilyView: React.FC = () => {
           onClick={() => setActiveTab('walls')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeTab === 'walls'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>🧱</span>
+          <ItemIcon id="stone_blocks" fallbackEmoji="🧱" size="xs" />
           <span>Coste de Paredes</span>
         </button>
 
@@ -166,11 +173,11 @@ export const FamilyView: React.FC = () => {
           onClick={() => setActiveTab('raids')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeTab === 'raids'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>💣</span>
+          <ItemIcon id="bomb" fallbackEmoji="💣" size="xs" />
           <span>Asedios (Raid)</span>
         </button>
 
@@ -178,35 +185,35 @@ export const FamilyView: React.FC = () => {
           onClick={() => setActiveTab('roles')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeTab === 'roles'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>🛡️</span>
-          <span>Integrantes & Roles ({members.length})</span>
+          <Users className="w-4 h-4" />
+          <span>Integrantes ({members.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('chests')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeTab === 'chests'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>📦</span>
-          <span>Organización de Almacén</span>
+          <Package className="w-4 h-4" />
+          <span>Almacén</span>
         </button>
 
         <button
           onClick={() => setActiveTab('shield')}
           className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all flex items-center gap-2 ${
             activeTab === 'shield'
-              ? 'bg-nordic-gold text-black font-bold shadow-md'
-              : 'text-nordic-muted hover:text-nordic-text hover:bg-nordic-card'
+              ? 'nordic-tab-active'
+              : 'text-nordic-muted hover:text-nordic-text hover:bg-white/[0.04]'
           }`}
         >
-          <span>⏰</span>
+          <Clock className="w-4 h-4" />
           <span>Control de Escudo</span>
         </button>
       </div>
