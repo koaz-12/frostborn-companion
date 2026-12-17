@@ -1,6 +1,6 @@
 {
   "gameVersion": "1.35.x",
-  "lastUpdated": "2026-09-08",
+  "lastUpdated": "2026-12-17",
   "items": [
     {
       "id": "strong_pickaxe",
@@ -13,10 +13,11 @@
       "craftRecipe": {
         "planks": 6,
         "copper_ingot": 3,
-        "leather_strips": 2
+        "leather_strips": 2,
+        "nails": 2
       },
       "efficiencyRating": "top",
-      "notes": "👑 RECOMENDADO TOP: Mejor ratio de puntos por recurso invertido en todo el juego. Fácil de fabricar en masa.",
+      "notes": "👑 RECOMENDADO TOP: Excelente ratio de puntos por recurso invertido. Fácil de fabricar en masa.",
       "icon": "⛏️"
     },
     {
@@ -50,58 +51,8 @@
         "nails": 2
       },
       "efficiencyRating": "high",
-      "notes": "Gran valor si tienes excedente de tablas y pocos lingotes.",
+      "notes": "Gran valor si tienes excedente de tablas, clavos y pocos lingotes.",
       "icon": "🛡️"
-    },
-    {
-      "id": "defender_staff",
-      "name": "Bastón de Defensor",
-      "nameEn": "Defender Staff",
-      "type": "magic",
-      "rarity": "uncommon",
-      "masteryPoints": 26,
-      "maxDurability": 110,
-      "craftRecipe": {
-        "planks": 7,
-        "copper_ingot": 4,
-        "resin": 1
-      },
-      "efficiencyRating": "high",
-      "notes": "Muy buscado para donaciones de clases mágicas y de curación.",
-      "icon": "🪄"
-    },
-    {
-      "id": "ritual_dagger",
-      "name": "Daga Ritual",
-      "nameEn": "Ritual Dagger",
-      "type": "weapon",
-      "rarity": "uncommon",
-      "masteryPoints": 20,
-      "maxDurability": 90,
-      "craftRecipe": {
-        "copper_ingot": 3,
-        "leather_strips": 2
-      },
-      "efficiencyRating": "high",
-      "notes": "Rápida de fabricar, requiere pocos materiales de metal.",
-      "icon": "🔪"
-    },
-    {
-      "id": "bronze_sword",
-      "name": "Espada de Bronce Pesada",
-      "nameEn": "Heavy Bronze Sword",
-      "type": "weapon",
-      "rarity": "rare",
-      "masteryPoints": 60,
-      "maxDurability": 180,
-      "craftRecipe": {
-        "bronze_ingot": 6,
-        "strong_wood": 3,
-        "leather_strips": 4
-      },
-      "efficiencyRating": "medium",
-      "notes": "Buenos puntos pero el bronce es más costoso. Dona cuando sobre bronce.",
-      "icon": "⚔️"
     },
     {
       "id": "hunting_bow",
@@ -117,8 +68,405 @@
         "leather_strips": 2
       },
       "efficiencyRating": "high",
-      "notes": "Ideal para donar usando cuerdas y cuero sin consumir metales escasos.",
+      "notes": "Ideal para donar usando cuerdas y tiras de cuero sin consumir metales escasos.",
       "icon": "🏹"
+    },
+    {
+      "id": "strong_hatchet",
+      "name": "Hacha Fuerte",
+      "nameEn": "Strong Hatchet",
+      "type": "tool",
+      "rarity": "uncommon",
+      "masteryPoints": 20,
+      "maxDurability": 75,
+      "craftRecipe": {
+        "planks": 6,
+        "iron_ingot": 5,
+        "nails": 3,
+        "leather_strips": 5
+      },
+      "efficiencyRating": "medium",
+      "notes": "Útil para talar Arce o derribar muros Nvl 2; también donable si te sobra hierro y clavos.",
+      "icon": "🪓"
+    },
+    {
+      "id": "shovel",
+      "name": "Pala Reforzada",
+      "nameEn": "Shovel",
+      "type": "tool",
+      "rarity": "uncommon",
+      "masteryPoints": 18,
+      "maxDurability": 90,
+      "craftRecipe": {
+        "planks": 5,
+        "iron_ingot": 3,
+        "nails": 2,
+        "fish_glue": 1
+      },
+      "efficiencyRating": "medium",
+      "notes": "Requiere Pegamento de Pescado; dona las que saques de cofres o excedentes.",
+      "icon": "🪏"
+    },
+    {
+      "id": "spiked_club",
+      "name": "Garrote con Púas",
+      "nameEn": "Spiked Club",
+      "type": "weapon",
+      "rarity": "uncommon",
+      "masteryPoints": 22,
+      "maxDurability": 100,
+      "craftRecipe": {
+        "planks": 5,
+        "resin": 3,
+        "leather_strips": 3,
+        "nails": 3
+      },
+      "efficiencyRating": "medium",
+      "notes": "Buena arma verde cuerpo a cuerpo, pero consume Resina (útil si te sobra resina).",
+      "icon": "🏏"
+    },
+    {
+      "id": "ritual_dagger",
+      "name": "Daga Ritual",
+      "nameEn": "Ritual Dagger",
+      "type": "weapon",
+      "rarity": "uncommon",
+      "masteryPoints": 24,
+      "maxDurability": 90,
+      "craftRecipe": {
+        "iron_ingot": 6,
+        "resin": 2,
+        "bone_fastener": 8,
+        "nails": 1
+      },
+      "efficiencyRating": "high",
+      "notes": "Excelente forma de convertir Sujeciones de Hueso y Hierro en puntos de maestría.",
+      "icon": "🔪"
+    },
+    {
+      "id": "cursed_bow",
+      "name": "Arco Maldito",
+      "nameEn": "Cursed Bow",
+      "type": "weapon",
+      "rarity": "uncommon",
+      "masteryPoints": 28,
+      "maxDurability": 120,
+      "craftRecipe": {
+        "planks": 12,
+        "leather_strips": 4,
+        "bone_fastener": 10,
+        "oil": 3,
+        "rope": 4
+      },
+      "efficiencyRating": "high",
+      "notes": "Usa Cuerda, Aceite y Sujeciones de Hueso sin gastar metales. Gran aporte de puntos verdes.",
+      "icon": "🏹"
+    },
+    {
+      "id": "defender_staff",
+      "name": "Bastón de Defensor",
+      "nameEn": "Defender's Staff",
+      "type": "magic",
+      "rarity": "uncommon",
+      "masteryPoints": 26,
+      "maxDurability": 110,
+      "craftRecipe": {
+        "planks": 7,
+        "thick_fabric": 1,
+        "soul_stone": 3,
+        "fish_glue": 2
+      },
+      "efficiencyRating": "high",
+      "notes": "Muy buscado para donaciones usando Piedras de Alma y Tablas sin gastar metal.",
+      "icon": "🪄"
+    },
+    {
+      "id": "wizard_staff",
+      "name": "Bastón de Hechicero",
+      "nameEn": "Wizard's Staff",
+      "type": "magic",
+      "rarity": "uncommon",
+      "masteryPoints": 28,
+      "maxDurability": 110,
+      "craftRecipe": {
+        "planks": 5,
+        "leather": 5,
+        "dragon_scale": 4,
+        "alchemical_powder": 3
+      },
+      "efficiencyRating": "medium",
+      "notes": "Consume Escamas de Dragón y Polvo Alquímico; conviene más donar los drops que fabricarlo.",
+      "icon": "🔮"
+    },
+    {
+      "id": "fire_flask",
+      "name": "Frasco de Fuego",
+      "nameEn": "Fire Flask",
+      "type": "magic",
+      "rarity": "uncommon",
+      "masteryPoints": 24,
+      "maxDurability": 90,
+      "craftRecipe": {
+        "iron_ore": 5,
+        "thick_fabric": 7,
+        "alchemical_powder": 3,
+        "resin": 3
+      },
+      "efficiencyRating": "medium",
+      "notes": "Arma arrojadiza mágica verde; buena opción si tienes exceso de Tela Gruesa y Mineral de Hierro.",
+      "icon": "🔥"
+    },
+    {
+      "id": "strong_shield_sword",
+      "name": "Escudo y Espada Fuerte",
+      "nameEn": "Strong Shield and Sword",
+      "type": "weapon",
+      "rarity": "uncommon",
+      "masteryPoints": 32,
+      "maxDurability": 150,
+      "craftRecipe": {
+        "maple_plank": 5,
+        "iron_ingot": 5,
+        "chain": 3,
+        "pliers": 3,
+        "fish_glue": 1
+      },
+      "efficiencyRating": "high",
+      "notes": "Arma verde TOP en puntos; aprovecha Cadenas, Alicates y Tablas de Arce.",
+      "icon": "🛡️"
+    },
+    {
+      "id": "leather_hood",
+      "name": "Capucha de Cuero",
+      "nameEn": "Leather Hood",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 24,
+      "maxDurability": 110,
+      "craftRecipe": {
+        "leather": 7,
+        "thick_fabric": 5,
+        "dragon_scale": 3,
+        "metal_parts": 5
+      },
+      "efficiencyRating": "medium",
+      "notes": "Pieza de armadura verde; usa Cuero, Tela Gruesa y Piezas Metálicas.",
+      "icon": "🪖"
+    },
+    {
+      "id": "leather_boots",
+      "name": "Botas de Cuero",
+      "nameEn": "Leather Boots",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 24,
+      "maxDurability": 110,
+      "craftRecipe": {
+        "leather": 7,
+        "thick_fabric": 5,
+        "bone_fastener": 3,
+        "pliers": 3
+      },
+      "efficiencyRating": "medium",
+      "notes": "Convierte Cuero, Tela Gruesa, Sujeciones de Hueso y Alicates en puntos.",
+      "icon": "🥾"
+    },
+    {
+      "id": "leather_pants",
+      "name": "Pantalones de Cuero",
+      "nameEn": "Leather Pants",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 26,
+      "maxDurability": 120,
+      "craftRecipe": {
+        "leather": 10,
+        "iron_ingot": 4,
+        "resin": 2,
+        "nails": 2
+      },
+      "efficiencyRating": "high",
+      "notes": "Muy buena pieza verde para quemar Cuero, Hierro y Clavos en el Altar.",
+      "icon": "👖"
+    },
+    {
+      "id": "leather_chest",
+      "name": "Peto de Cuero",
+      "nameEn": "Leather Chest",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 28,
+      "maxDurability": 130,
+      "craftRecipe": {
+        "leather": 10,
+        "iron_ingot": 5,
+        "scrap_iron": 7,
+        "oil": 3
+      },
+      "efficiencyRating": "high",
+      "notes": "Gran opción para aprovechar Chatarra de Hierro, Cuero y Aceite sobrantes.",
+      "icon": "🦺"
+    },
+    {
+      "id": "raider_helm",
+      "name": "Yelmo de Saqueador",
+      "nameEn": "Raider's Helm",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 24,
+      "maxDurability": 120,
+      "craftRecipe": {
+        "leather": 3,
+        "iron_ingot": 7,
+        "nails": 3,
+        "scrap_iron": 7
+      },
+      "efficiencyRating": "high",
+      "notes": "Muy eficiente si te sobra Hierro, Chatarra y Clavos sin gastar materiales raros.",
+      "icon": "🪖"
+    },
+    {
+      "id": "raider_boots",
+      "name": "Botas de Saqueador",
+      "nameEn": "Raider's Boots",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 24,
+      "maxDurability": 120,
+      "craftRecipe": {
+        "leather": 3,
+        "iron_ingot": 7,
+        "nails": 3,
+        "bone_fastener": 3
+      },
+      "efficiencyRating": "high",
+      "notes": "Excelente uso de Sujeciones de Hueso, Clavos y Hierro para puntos verdes.",
+      "icon": "🥾"
+    },
+    {
+      "id": "raider_pants",
+      "name": "Pantalones de Saqueador",
+      "nameEn": "Raider's Pants",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 28,
+      "maxDurability": 130,
+      "craftRecipe": {
+        "leather": 5,
+        "iron_ingot": 10,
+        "chain": 3,
+        "metal_parts": 5
+      },
+      "efficiencyRating": "high",
+      "notes": "Uno de los mejores crafteos para convertir Cadenas de Hierro y Piezas Metálicas en Puntos de Maestría.",
+      "icon": "👖"
+    },
+    {
+      "id": "raider_chest",
+      "name": "Peto de Saqueador",
+      "nameEn": "Raider's Chest",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 30,
+      "maxDurability": 140,
+      "craftRecipe": {
+        "leather": 5,
+        "iron_ingot": 10,
+        "dragon_scale": 2,
+        "pliers": 2
+      },
+      "efficiencyRating": "medium",
+      "notes": "Da muchos puntos verdes pero pide Escamas de Dragón y Alicates.",
+      "icon": "🦺"
+    },
+    {
+      "id": "apprentice_boots",
+      "name": "Botas de Aprendiz",
+      "nameEn": "Apprentice's Boots",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 24,
+      "maxDurability": 110,
+      "craftRecipe": {
+        "leather": 3,
+        "thick_fabric": 10,
+        "metal_parts": 5,
+        "bone_fastener": 5
+      },
+      "efficiencyRating": "high",
+      "notes": "Excelente para transformar Tela Gruesa, Piezas Metálicas y Sujeciones de Hueso en puntos.",
+      "icon": "🥾"
+    },
+    {
+      "id": "apprentice_hood",
+      "name": "Capucha de Aprendiz",
+      "nameEn": "Apprentice's Hood",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 24,
+      "maxDurability": 110,
+      "craftRecipe": {
+        "leather": 3,
+        "thick_fabric": 10,
+        "dragon_scale": 1,
+        "fish_glue": 1
+      },
+      "efficiencyRating": "medium",
+      "notes": "Pide Tela Gruesa, 1 Escama de Dragón y 1 Pegamento de Pescado.",
+      "icon": "🧙"
+    },
+    {
+      "id": "apprentice_pants",
+      "name": "Pantalones de Aprendiz",
+      "nameEn": "Apprentice's Pants",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 28,
+      "maxDurability": 120,
+      "craftRecipe": {
+        "leather": 5,
+        "thick_fabric": 15,
+        "oil": 2,
+        "soul_stone": 4
+      },
+      "efficiencyRating": "medium",
+      "notes": "Convierte Tela Gruesa, Aceite y Piedras de Alma en puntos de maestría.",
+      "icon": "👖"
+    },
+    {
+      "id": "apprentice_cape",
+      "name": "Capa de Aprendiz",
+      "nameEn": "Apprentice's Cape",
+      "type": "armor",
+      "rarity": "uncommon",
+      "masteryPoints": 30,
+      "maxDurability": 130,
+      "craftRecipe": {
+        "leather": 5,
+        "thick_fabric": 15,
+        "chain": 3,
+        "metal_parts": 7
+      },
+      "efficiencyRating": "high",
+      "notes": "Gran forma de aprovechar Cadenas de Hierro, Tela Gruesa y Piezas Metálicas para el Altar.",
+      "icon": "🧥"
+    },
+    {
+      "id": "bronze_sword",
+      "name": "Espada de Bronce Pesada",
+      "nameEn": "Heavy Bronze Sword",
+      "type": "weapon",
+      "rarity": "rare",
+      "masteryPoints": 60,
+      "maxDurability": 180,
+      "craftRecipe": {
+        "bronze_ingot": 6,
+        "strong_wood": 3,
+        "leather_strips": 4
+      },
+      "efficiencyRating": "medium",
+      "notes": "Buenos puntos azules pero el bronce es costoso. Dona cuando te sobre bronce.",
+      "icon": "⚔️"
     },
     {
       "id": "iron_spear",
@@ -134,8 +482,301 @@
         "metal_parts": 2
       },
       "efficiencyRating": "medium",
-      "notes": "Rendimiento decente, mejor reservar para combate a menos que te sobren lingotes de hierro.",
+      "notes": "Buen rendimiento en puntos azules; mejor reservar para combate salvo excedente de hierro.",
       "icon": "🔱"
+    },
+    {
+      "id": "piercing_dagger",
+      "name": "Daga Perforadora",
+      "nameEn": "Piercing Dagger",
+      "type": "weapon",
+      "rarity": "rare",
+      "masteryPoints": 80,
+      "maxDurability": 160,
+      "craftRecipe": {
+        "iron_ingot": 8,
+        "leather_strips": 6,
+        "rune_of_power": 1
+      },
+      "efficiencyRating": "medium",
+      "notes": "Pide Runa de Poder: mejor usarla en PvP/Asesino y donar solo drops repetidos.",
+      "icon": "🗡️"
+    },
+    {
+      "id": "cursed_dagger",
+      "name": "Daga Maldita",
+      "nameEn": "Cursed Dagger",
+      "type": "weapon",
+      "rarity": "rare",
+      "masteryPoints": 85,
+      "maxDurability": 170,
+      "craftRecipe": {
+        "iron_ingot": 6,
+        "bone_fastener": 3,
+        "leather_strips": 4,
+        "fish_glue": 1,
+        "marks_of_odin": 2
+      },
+      "efficiencyRating": "medium",
+      "notes": "Arma azul de alto valor; pide Marcas de Destreza, por lo que no conviene craftearla solo para donar.",
+      "icon": "🔪"
+    },
+    {
+      "id": "cursed_flask",
+      "name": "Frasco Maldito",
+      "nameEn": "Cursed Flask",
+      "type": "magic",
+      "rarity": "rare",
+      "masteryPoints": 85,
+      "maxDurability": 160,
+      "craftRecipe": {
+        "iron_ingot": 8,
+        "dragon_scale": 6,
+        "alchemical_powder": 6,
+        "marks_of_odin": 2
+      },
+      "efficiencyRating": "medium",
+      "notes": "Da muchos puntos azules si la obtienes como drop; craftearla cuesta Escamas y Marcas.",
+      "icon": "🧪"
+    },
+    {
+      "id": "dragon_staff",
+      "name": "Bastón de Dragón",
+      "nameEn": "Dragon Staff",
+      "type": "magic",
+      "rarity": "rare",
+      "masteryPoints": 90,
+      "maxDurability": 180,
+      "craftRecipe": {
+        "planks": 6,
+        "leather_strips": 4,
+        "dragon_scale": 6,
+        "marks_of_odin": 2
+      },
+      "efficiencyRating": "medium",
+      "notes": "Bastón azul potente; ideal donar duplicados de cofres del Sanctum.",
+      "icon": "🐉"
+    },
+    {
+      "id": "staff_of_blessing",
+      "name": "Bastón de Bendición",
+      "nameEn": "Staff of Blessing",
+      "type": "magic",
+      "rarity": "rare",
+      "masteryPoints": 90,
+      "maxDurability": 180,
+      "craftRecipe": {
+        "planks": 12,
+        "oil": 6,
+        "soul_stone": 10,
+        "marks_of_odin": 2
+      },
+      "efficiencyRating": "medium",
+      "notes": "Bastón de soporte azul; usa Aceite, Piedras de Alma y Marcas de Magia.",
+      "icon": "✨"
+    },
+    {
+      "id": "wizard_pants",
+      "name": "Pantalones de Hechicero",
+      "nameEn": "Wizard's Pants",
+      "type": "armor",
+      "rarity": "rare",
+      "masteryPoints": 90,
+      "maxDurability": 180,
+      "craftRecipe": {
+        "thick_fabric": 18,
+        "leather": 18,
+        "dragon_scale": 8,
+        "oil": 4,
+        "sealing_wax": 4
+      },
+      "efficiencyRating": "medium",
+      "notes": "Armadura azul mágica; usa Lacre, Aceite, Tela Gruesa y Cuero.",
+      "icon": "👖"
+    },
+    {
+      "id": "heavy_helm",
+      "name": "Yelmo Pesado",
+      "nameEn": "Heavy Helm",
+      "type": "armor",
+      "rarity": "rare",
+      "masteryPoints": 80,
+      "maxDurability": 180,
+      "craftRecipe": {
+        "tin_ingot": 1,
+        "leather": 10,
+        "thick_fabric": 8,
+        "leather_strips": 6
+      },
+      "efficiencyRating": "high",
+      "notes": "Excelente armadura azul crafteable: solo pide 1 Lingote de Estaño más cuero y tela.",
+      "icon": "🪖"
+    },
+    {
+      "id": "heavy_boots",
+      "name": "Botas Pesadas",
+      "nameEn": "Heavy Boots",
+      "type": "armor",
+      "rarity": "rare",
+      "masteryPoints": 80,
+      "maxDurability": 180,
+      "craftRecipe": {
+        "tin_ingot": 1,
+        "leather": 10,
+        "thick_fabric": 8,
+        "leather_strips": 6
+      },
+      "efficiencyRating": "high",
+      "notes": "Mismo coste económico que el Yelmo Pesado: gran forma de sacar 80 pts azules con Estaño y Cuero.",
+      "icon": "🥾"
+    },
+    {
+      "id": "heavy_pants",
+      "name": "Pantalones Pesados",
+      "nameEn": "Heavy Pants",
+      "type": "armor",
+      "rarity": "rare",
+      "masteryPoints": 90,
+      "maxDurability": 200,
+      "craftRecipe": {
+        "tin_ingot": 1,
+        "steel_plate": 1,
+        "leather": 14,
+        "thick_fabric": 10,
+        "chain": 3
+      },
+      "efficiencyRating": "medium",
+      "notes": "Armadura azul resistente; consume 3 Cadenas de Hierro y 1 Placa de Acero.",
+      "icon": "👖"
+    },
+    {
+      "id": "heavy_chest",
+      "name": "Peto Pesado",
+      "nameEn": "Heavy Chest",
+      "type": "armor",
+      "rarity": "rare",
+      "masteryPoints": 95,
+      "maxDurability": 220,
+      "craftRecipe": {
+        "tin_ingot": 1,
+        "steel_plate": 1,
+        "leather": 14,
+        "thick_fabric": 10,
+        "chain": 5
+      },
+      "efficiencyRating": "medium",
+      "notes": "Máximo rendimiento de puntos en set Pesado azul; consume 5 Cadenas de Hierro y 1 Placa de Acero.",
+      "icon": "🦺"
+    },
+    {
+      "id": "plate_helm",
+      "name": "Yelmo de Placas",
+      "nameEn": "Plate Helm",
+      "type": "armor",
+      "rarity": "epic",
+      "masteryPoints": 220,
+      "maxDurability": 260,
+      "craftRecipe": {
+        "steel_plate": 1,
+        "leather": 10,
+        "thick_fabric": 6,
+        "forged_fasteners": 1
+      },
+      "efficiencyRating": "medium",
+      "notes": "Pieza épica morada crafteable con Placa de Acero y Sujeción Forjada; mejor usarla en PvP o donar sobrantes.",
+      "icon": "🪖"
+    },
+    {
+      "id": "plate_boots",
+      "name": "Botas de Placas",
+      "nameEn": "Plate Boots",
+      "type": "armor",
+      "rarity": "epic",
+      "masteryPoints": 220,
+      "maxDurability": 260,
+      "craftRecipe": {
+        "steel_plate": 1,
+        "leather": 8,
+        "thick_fabric": 8,
+        "forged_fasteners": 1
+      },
+      "efficiencyRating": "medium",
+      "notes": "Armadura morada crafteable con 1 Placa de Acero y 1 Sujeción Forjada.",
+      "icon": "🥾"
+    },
+    {
+      "id": "plate_pants",
+      "name": "Pantalones de Placas",
+      "nameEn": "Plate Pants",
+      "type": "armor",
+      "rarity": "epic",
+      "masteryPoints": 240,
+      "maxDurability": 280,
+      "craftRecipe": {
+        "steel_plate": 1,
+        "leather": 12,
+        "thick_fabric": 10,
+        "forged_fasteners": 2
+      },
+      "efficiencyRating": "medium",
+      "notes": "Gran aporte de puntos morados; requiere Placa de Acero y 2 Sujeciones Forjadas.",
+      "icon": "👖"
+    },
+    {
+      "id": "plate_chest",
+      "name": "Coraza de Placas",
+      "nameEn": "Plate Chest",
+      "type": "armor",
+      "rarity": "epic",
+      "masteryPoints": 260,
+      "maxDurability": 300,
+      "craftRecipe": {
+        "steel_plate": 1,
+        "leather": 16,
+        "thick_fabric": 12,
+        "forged_fasteners": 2
+      },
+      "efficiencyRating": "medium",
+      "notes": "Coraza épica TOP en defensa y en puntos morados; usa Placa de Acero y 2 Sujeciones Forjadas.",
+      "icon": "🦺"
+    },
+    {
+      "id": "crossbow_of_shadows",
+      "name": "Ballesta de las Sombras",
+      "nameEn": "Crossbow of Shadows",
+      "type": "weapon",
+      "rarity": "epic",
+      "masteryPoints": 250,
+      "maxDurability": 260,
+      "craftRecipe": {
+        "planks": 12,
+        "rope": 10,
+        "resin": 5,
+        "rune_of_power": 1,
+        "marks_of_odin": 2
+      },
+      "efficiencyRating": "low",
+      "notes": "Arma morada de élite (10 Cuerdas + 5 Resina + Runa). Úsala en combate; dona solo si te sobra.",
+      "icon": "🏹"
+    },
+    {
+      "id": "ash_staff",
+      "name": "Bastón de Fresno",
+      "nameEn": "Ash Staff",
+      "type": "magic",
+      "rarity": "epic",
+      "masteryPoints": 250,
+      "maxDurability": 260,
+      "craftRecipe": {
+        "oak_log": 8,
+        "dragon_scale": 4,
+        "soul_stone": 6,
+        "rune_of_power": 1,
+        "varnish": 2
+      },
+      "efficiencyRating": "low",
+      "notes": "Bastón épico que consume Árbol Antiguo, Barniz y Runa de Poder; mejor usarlo en PvP/Odín.",
+      "icon": "🪄"
     },
     {
       "id": "sanctum_axe_purple",
@@ -174,6 +815,266 @@
       "icon": "🔥"
     },
     {
+      "id": "shield_and_sword",
+      "name": "Escudo y Espada",
+      "nameEn": "Shield and Sword",
+      "type": "weapon",
+      "rarity": "common",
+      "masteryPoints": 10,
+      "maxDurability": 90,
+      "craftRecipe": {
+        "planks": 3,
+        "iron_ingot": 2,
+        "chain": 1
+      },
+      "efficiencyRating": "medium",
+      "notes": "Receta económica que permite convertir 1 Cadena de Hierro + 2 Hierro en 10 pts rápidos.",
+      "icon": "🛡️"
+    },
+    {
+      "id": "simple_bow",
+      "name": "Arco Simple",
+      "nameEn": "Bow",
+      "type": "weapon",
+      "rarity": "common",
+      "masteryPoints": 8,
+      "maxDurability": 80,
+      "craftRecipe": {
+        "planks": 3,
+        "iron_ingot": 1,
+        "bone_fastener": 3,
+        "rope": 1
+      },
+      "efficiencyRating": "medium",
+      "notes": "Solo pide 1 Cuerda y 1 Hierro; práctico para quemar excedente de Sujeciones de Hueso.",
+      "icon": "🏹"
+    },
+    {
+      "id": "rusty_knife",
+      "name": "Cuchillo Oxidado",
+      "nameEn": "Rusty Knife",
+      "type": "weapon",
+      "rarity": "common",
+      "masteryPoints": 8,
+      "maxDurability": 80,
+      "craftRecipe": {
+        "iron_ingot": 3,
+        "rope": 2,
+        "scrap_iron": 3
+      },
+      "efficiencyRating": "medium",
+      "notes": "Aprovecha Chatarra de Hierro y Cuerda en armas comunes rápidas para el Altar.",
+      "icon": "🔪"
+    },
+    {
+      "id": "raider_hatchet",
+      "name": "Hacha de Saqueador",
+      "nameEn": "Raider's Hatchet",
+      "type": "tool",
+      "rarity": "common",
+      "masteryPoints": 9,
+      "maxDurability": 85,
+      "craftRecipe": {
+        "planks": 4,
+        "limestone": 4,
+        "iron_ingot": 1,
+        "rope": 2
+      },
+      "efficiencyRating": "medium",
+      "notes": "Sirve para raids a muros de madera y también otorga puntos usando 2 Cuerdas y 1 Hierro.",
+      "icon": "🪓"
+    },
+    {
+      "id": "staff_of_support",
+      "name": "Bastón de Apoyo",
+      "nameEn": "Staff of Support",
+      "type": "magic",
+      "rarity": "common",
+      "masteryPoints": 10,
+      "maxDurability": 85,
+      "craftRecipe": {
+        "planks": 5,
+        "iron_ingot": 1,
+        "soul_stone": 2
+      },
+      "efficiencyRating": "medium",
+      "notes": "Opción simple para donar usando Piedras de Alma y Tablas.",
+      "icon": "🪄"
+    },
+    {
+      "id": "apprentice_staff",
+      "name": "Bastón de Aprendiz",
+      "nameEn": "Apprentice's Staff",
+      "type": "magic",
+      "rarity": "common",
+      "masteryPoints": 10,
+      "maxDurability": 80,
+      "craftRecipe": {
+        "pine_log": 8,
+        "iron_ingot": 1,
+        "dragon_scale": 1
+      },
+      "efficiencyRating": "low",
+      "notes": "⚠️ Consume 1 Escama de Dragón por muy pocos puntos; no conviene craftearlo para el Altar.",
+      "icon": "🪄"
+    },
+    {
+      "id": "wooden_club",
+      "name": "Garrote de Madera",
+      "nameEn": "Club",
+      "type": "weapon",
+      "rarity": "common",
+      "masteryPoints": 6,
+      "maxDurability": 75,
+      "craftRecipe": {
+        "planks": 5,
+        "animal_hide": 3,
+        "resin": 1
+      },
+      "efficiencyRating": "low",
+      "notes": "⚠️ Pide 1 Resina por solo 6 puntos; guarda la Resina para objetos más rentables.",
+      "icon": "🏏"
+    },
+    {
+      "id": "torch",
+      "name": "Antorcha",
+      "nameEn": "Torch",
+      "type": "weapon",
+      "rarity": "common",
+      "masteryPoints": 5,
+      "maxDurability": 60,
+      "craftRecipe": {
+        "pine_log": 2,
+        "linen_cloth": 1,
+        "rope": 1,
+        "oil": 1
+      },
+      "efficiencyRating": "low",
+      "notes": "⚠️ Bajo retorno de puntos; no gastes Aceite en Antorchas solo para donar.",
+      "icon": "🔥"
+    },
+    {
+      "id": "quilted_jacket",
+      "name": "Chaqueta Acolchada",
+      "nameEn": "Quilted Jacket",
+      "type": "armor",
+      "rarity": "common",
+      "masteryPoints": 12,
+      "maxDurability": 100,
+      "craftRecipe": {
+        "leather": 12,
+        "thick_fabric": 6,
+        "rope": 6,
+        "scrap_iron": 1
+      },
+      "efficiencyRating": "medium",
+      "notes": "Buena forma de quemar Cuerda y Tela Gruesa sin gastar Lingotes de Hierro.",
+      "icon": "🧥"
+    },
+    {
+      "id": "quilted_pants",
+      "name": "Pantalones Acolchados",
+      "nameEn": "Quilted Pants",
+      "type": "armor",
+      "rarity": "common",
+      "masteryPoints": 10,
+      "maxDurability": 95,
+      "craftRecipe": {
+        "leather": 1,
+        "thick_fabric": 6,
+        "rope": 4,
+        "scrap_iron": 1
+      },
+      "efficiencyRating": "high",
+      "notes": "⭐ Súper barata en Cuero (solo 1): excelente manera de convertir 4 Cuerdas y 6 Telas Gruesas en 10 pts.",
+      "icon": "👖"
+    },
+    {
+      "id": "quilted_hat",
+      "name": "Gorro Acolchado",
+      "nameEn": "Quilted Hat",
+      "type": "armor",
+      "rarity": "common",
+      "masteryPoints": 8,
+      "maxDurability": 85,
+      "craftRecipe": {
+        "leather": 1,
+        "thick_fabric": 4,
+        "rope": 2
+      },
+      "efficiencyRating": "high",
+      "notes": "⭐ Muy barato: 2 Cuerdas + 4 Telas Gruesas + 1 Cuero = 8 pts sin gastar nada de metal.",
+      "icon": "🧢"
+    },
+    {
+      "id": "quilted_boots",
+      "name": "Botas Acolchadas",
+      "nameEn": "Quilted Boots",
+      "type": "armor",
+      "rarity": "common",
+      "masteryPoints": 8,
+      "maxDurability": 85,
+      "craftRecipe": {
+        "leather": 1,
+        "thick_fabric": 4,
+        "rope": 2
+      },
+      "efficiencyRating": "high",
+      "notes": "⭐ Mismo ratio excelente que el Gorro Acolchado (4 pts por cada Cuerda invertida).",
+      "icon": "🥾"
+    },
+    {
+      "id": "basic_cloth_shirt",
+      "name": "Camisa de Tela Básica",
+      "nameEn": "Shirt",
+      "type": "armor",
+      "rarity": "common",
+      "masteryPoints": 5,
+      "maxDurability": 70,
+      "craftRecipe": {
+        "linen_cloth": 5,
+        "plant_fiber": 4,
+        "rope": 2
+      },
+      "efficiencyRating": "low",
+      "notes": "⚠️ Bajo rendimiento: mejor subir a Tela Gruesa y hacer piezas Acolchadas.",
+      "icon": "👕"
+    },
+    {
+      "id": "basic_cloth_pants",
+      "name": "Pantalones de Tela Básicos",
+      "nameEn": "Pants",
+      "type": "armor",
+      "rarity": "common",
+      "masteryPoints": 5,
+      "maxDurability": 70,
+      "craftRecipe": {
+        "linen_cloth": 5,
+        "plant_fiber": 2,
+        "rope": 1
+      },
+      "efficiencyRating": "low",
+      "notes": "⚠️ Muy pocos puntos por tela invertida; solo útil si te sobra mucha Fibra Vegetal.",
+      "icon": "👖"
+    },
+    {
+      "id": "basic_cloth_boots",
+      "name": "Botas de Tela Básicas",
+      "nameEn": "Boots",
+      "type": "armor",
+      "rarity": "common",
+      "masteryPoints": 4,
+      "maxDurability": 65,
+      "craftRecipe": {
+        "linen_cloth": 2,
+        "plant_fiber": 2,
+        "rope": 2
+      },
+      "efficiencyRating": "low",
+      "notes": "⚠️ Bajo retorno de puntos; solo útil como relleno rápido.",
+      "icon": "🥾"
+    },
+    {
       "id": "basic_cloth_hat",
       "name": "Gorro de Tela Básico",
       "nameEn": "Basic Cloth Hat",
@@ -182,8 +1083,9 @@
       "masteryPoints": 3,
       "maxDurability": 60,
       "craftRecipe": {
-        "linen_cloth": 3,
-        "leather_strips": 2
+        "linen_cloth": 2,
+        "plant_fiber": 1,
+        "rope": 1
       },
       "efficiencyRating": "low",
       "notes": "⚠️ NO RECOMENDADO: Otorga una cantidad insignificante de puntos comparado con el lino gastado.",
@@ -198,8 +1100,8 @@
       "masteryPoints": 4,
       "maxDurability": 70,
       "craftRecipe": {
-        "pine_log": 4,
-        "limestone": 3
+        "pine_log": 2,
+        "limestone": 2
       },
       "efficiencyRating": "low",
       "notes": "⚠️ Muy bajo retorno de puntos. Solo útil como relleno si tienes inventario saturado de piedras.",

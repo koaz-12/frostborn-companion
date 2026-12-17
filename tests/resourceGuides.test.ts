@@ -3,6 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { RESOURCE_GUIDES } from '../src/data/resourceGuides';
 import { KNOWN_MATERIALS } from '../src/constants/materials';
+import itemsDataRaw from '../src/data/items.json';
+import { ItemDonation } from '../src/types';
 
 describe('Resource Utility Guide Catalog', () => {
   it('covers 100% of KNOWN_MATERIALS plus extra Frostborn resources', () => {
@@ -26,5 +28,26 @@ describe('Resource Utility Guide Catalog', () => {
       expect(entry.proTip.trim().length).toBeGreaterThan(10);
       expect(fs.existsSync(path.join(itemsDir, `${entry.id}.png`))).toBe(true);
     }
+  });
+
+  it('links every craftRecipe ingredient in items.json to a valid resource guide and covers rope & chain mastery items', () => {
+    const guideIds = new Set(RESOURCE_GUIDES.map((r) => r.id));
+    const items = itemsDataRaw.items as ItemDonation[];
+    const missingIngredients: string[] = [];
+    let ropeRecipes = 0;
+    let chainRecipes = 0;
+
+    for (const item of items) {
+      if (!item.craftRecipe) continue;
+      for (const matId of Object.keys(item.craftRecipe)) {
+        if (!guideIds.has(matId)) missingIngredients.push(`${item.id}:${matId}`);
+        if (matId === 'rope') ropeRecipes++;
+        if (matId === 'chain') chainRecipes++;
+      }
+    }
+
+    expect(missingIngredients).toEqual([]);
+    expect(ropeRecipes).toBeGreaterThanOrEqual(10);
+    expect(chainRecipes).toBeGreaterThanOrEqual(5);
   });
 });

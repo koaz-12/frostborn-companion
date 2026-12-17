@@ -8,6 +8,7 @@ import itemsDataRaw from '../../data/items.json';
 import classesDataRaw from '../../data/classes.json';
 import { ItemDonation, ClassData, ClassBase, Rarity } from '../../types';
 import { KNOWN_MATERIALS, RARITY_COLORS } from '../../constants/materials';
+import { RESOURCE_GUIDES } from '../../data/resourceGuides';
 import { ItemIcon } from '../common/ItemIcon';
 import {
   Flame,
@@ -23,6 +24,18 @@ import {
 
 const itemsData = itemsDataRaw.items as ItemDonation[];
 const classesData = classesDataRaw.classes as ClassData[];
+
+const RESOURCE_FALLBACK = Object.fromEntries(
+  RESOURCE_GUIDES.map((r) => [r.id, { name: r.name, icon: r.icon }])
+);
+
+const getMaterialInfo = (matId: string) => {
+  const known = KNOWN_MATERIALS[matId];
+  if (known) return { name: known.name, icon: known.icon };
+  const res = RESOURCE_FALLBACK[matId];
+  if (res) return res;
+  return { name: matId, icon: '📦' };
+};
 
 export const AltarCalculator: React.FC = () => {
   const {
@@ -380,9 +393,7 @@ export const AltarCalculator: React.FC = () => {
                         </span>
                         <div className="flex flex-wrap gap-2">
                           {Object.entries(plan.totalCraftMaterials).map(([matId, qty]) => {
-                            const meta = KNOWN_MATERIALS[matId];
-                            const name = meta ? meta.name : matId;
-                            const icon = meta ? meta.icon : '📦';
+                            const { name, icon } = getMaterialInfo(matId);
                             return (
                               <span
                                 key={matId}
@@ -651,14 +662,14 @@ export const AltarCalculator: React.FC = () => {
                   {item.craftRecipe && (
                     <div className="pt-2 border-t border-nordic-border/60 flex flex-wrap gap-1.5 mt-auto">
                       {Object.entries(item.craftRecipe).map(([mId, qty]) => {
-                        const meta = KNOWN_MATERIALS[mId];
+                        const { name, icon } = getMaterialInfo(mId);
                         return (
                           <span
                             key={mId}
                             className="text-[11px] font-mono text-nordic-muted bg-nordic-card px-2 py-0.5 rounded border border-nordic-border flex items-center gap-1"
                           >
-                            <ItemIcon id={mId} fallbackEmoji={meta ? meta.icon : '📦'} name={meta ? meta.name : mId} size="sm" />
-                            <span>{meta ? meta.name : mId}: {qty}</span>
+                            <ItemIcon id={mId} fallbackEmoji={icon} name={name} size="sm" />
+                            <span>{name}: {qty}</span>
                           </span>
                         );
                       })}

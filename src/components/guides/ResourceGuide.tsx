@@ -1,10 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { RESOURCE_GUIDES } from '../../data/resourceGuides';
 import districtsDataRaw from '../../data/districts.json';
-import { KNOWN_MATERIALS } from '../../constants/materials';
+import itemsDataRaw from '../../data/items.json';
+import { KNOWN_MATERIALS, RARITY_COLORS } from '../../constants/materials';
 import { useInventoryStore } from '../../stores/useInventoryStore';
 import {
   DistrictLevel,
+  ItemDonation,
+  Rarity,
   ResourceGuideCategory,
   ResourceGuideEntry,
   ResourcePriority,
@@ -27,10 +30,27 @@ import {
   ArrowLeftRight,
   Home,
   Filter,
-  PackageCheck
+  PackageCheck,
+  Flame,
+  Crown,
+  Zap,
+  AlertTriangle
 } from 'lucide-react';
 
 const districtsData = (districtsDataRaw.levels as unknown) as DistrictLevel[];
+const itemsData = itemsDataRaw.items as ItemDonation[];
+
+const RESOURCE_BY_ID: Record<string, ResourceGuideEntry> = Object.fromEntries(
+  RESOURCE_GUIDES.map((r) => [r.id, r])
+);
+
+const RARITY_LABELS_ES: Record<Rarity, string> = {
+  common: 'Común',
+  uncommon: 'Verde',
+  rare: 'Azul',
+  epic: 'Morado',
+  legendary: 'Legendario'
+};
 
 interface DistrictUsageSummary {
   totalAllLevels: number;
@@ -39,6 +59,19 @@ interface DistrictUsageSummary {
   maxLevel: number | null;
   neededForGoal: number;
 }
+
+interface MasteryCraftMatch {
+  item: ItemDonation;
+  resourceQty: number;
+  pointsPerResource: number;
+}
+
+const EFFICIENCY_ORDER: Record<ItemDonation['efficiencyRating'], number> = {
+  top: 0,
+  high: 1,
+  medium: 2,
+  low: 3
+};
 
 const CATEGORY_LABELS: Record<ResourceGuideCategory | 'all', { label: string; emoji: string }> = {
   all: { label: 'Todos', emoji: '📦' },
@@ -127,12 +160,12 @@ const QUICK_FEATURED_IDS = [
   'rope',
   'chain',
   'forged_fasteners',
-  'sealing_wax',
+  'bone_fastener',
+  'nails',
+  'leather_strips',
+  'thick_fabric',
   'resin',
-  'pliers',
-  'oil',
-  'spirits',
-  'silver_pendant'
+  'pliers'
 ];
 
 export const ResourceGuide: React.FC = () => {
@@ -143,8 +176,41 @@ export const ResourceGuide: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<ResourceGuideCategory | 'all'>('all');
   const [selectedUseTag, setSelectedUseTag] = useState<ResourceUseTag | 'all'>('all');
   const [selectedPriority, setSelectedPriority] = useState<ResourcePriority | 'all'>('all');
+  const [onlyMasteryCraftables, setOnlyMasteryCraftables] = useState(false);
   const [selectedResource, setSelectedResource] = useState<ResourceGuideEntry | null>(null);
+  const [altarMultiplier, setAltarMultiplier] = useState<1 | 2>(1);
+  const [modalRarityFilter, setModalRarityFilter] = useState<Rarity | 'all'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Precalculate Mastery-Point craftables for every resource directly from items.json
+  const masteryCraftsByResource = useMemo(() => {
+    const map: Record<string, MasteryCraftMatch[]> = {};
+
+    for (const item of itemsData) {
+      if (!item.craftRecipe || item.masteryPoints <= 0) continue;
+      for (const [matId, qty] of Object.entries(item.craftRecipe)) {
+        if (!qty || qty <= 0) continue;
+        if (!map[matId]) map[matId] = [];
+        map[matId].push({
+          item,
+          resourceQty: qty,
+          pointsPerResource: item.masteryPoints / qty
+        });
+      }
+    }
+
+    // Sort each resource's recipes: best efficiency first, then highest points per unit of resource
+    for (const list of Object.values(map)) {
+      list.sort((a, b) => {
+        const effDiff =
+          EFFICIENCY_ORDER[a.item.efficiencyRating] - EFFICIENCY_ORDER[b.item.efficiencyRating];
+        if (effDiff !== 0) return effDiff;
+        return b.pointsPerResource - a.pointsPerResource;
+      });
+    }
+
+    return map;
+  }, []);
 
   // Precalculate live District usage for every resource across levels 1-184 and user's current goal
   const districtUsageMap = useMemo(() => {
@@ -196,11 +262,18 @@ export const ResourceGuide: React.FC = () => {
     return map;
   }, [districtCurrentLevel, districtTargetLevel, skippedLevels]);
 
+  const openResourceModal = (res: ResourceGuideEntry) => {
+    setSelectedResource(res);
+    setModalRarityFilter('all');
+  };
+
   // Filtered resource list
   const filteredResources = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
     return RESOURCE_GUIDES.filter((res) => {
+      const masteryMatches = masteryCraftsByResource[res.id] || [];
+      if (onlyMasteryCraftables && masteryMatches.length === 0) return false;
       if (selectedCategory !== 'all' && res.category !== selectedCategory) return false;
       if (selectedPriority !== 'all' && res.priority !== selectedPriority) return false;
       if (selectedUseTag !== 'all' && !res.uses.some((u) => u.tag === selectedUseTag)) {
@@ -215,12 +288,32 @@ export const ResourceGuide: React.FC = () => {
           (u) => u.title.toLowerCase().includes(q) || u.detail.toLowerCase().includes(q)
         );
         const matchHow = res.howToGet.some((h) => h.toLowerCase().includes(q));
-        if (!matchName && !matchEn && !matchSummary && !matchUses && !matchHow) return false;
+        const matchMasteryItem = masteryMatches.some(
+          (m) =>
+            m.item.name.toLowerCase().includes(q) || m.item.nameEn.toLowerCase().includes(q)
+        );
+        if (
+          !matchName &&
+          !matchEn &&
+          !matchSummary &&
+          !matchUses &&
+          !matchHow &&
+          !matchMasteryItem
+        ) {
+          return false;
+        }
       }
 
       return true;
     });
-  }, [searchQuery, selectedCategory, selectedUseTag, selectedPriority]);
+  }, [
+    searchQuery,
+    selectedCategory,
+    selectedUseTag,
+    selectedPriority,
+    onlyMasteryCraftables,
+    masteryCraftsByResource
+  ]);
 
   const featuredResources = useMemo(
     () =>
@@ -230,13 +323,31 @@ export const ResourceGuide: React.FC = () => {
     []
   );
 
+  const totalMasteryResourcesCount = useMemo(
+    () => RESOURCE_GUIDES.filter((r) => (masteryCraftsByResource[r.id] || []).length > 0).length,
+    [masteryCraftsByResource]
+  );
+
   const handleCopyGuide = async (res: ResourceGuideEntry) => {
     const dist = districtUsageMap[res.id];
     const prio = PRIORITY_META[res.priority];
+    const masteryList = masteryCraftsByResource[res.id] || [];
+
     const lines = [
       `📦 ${res.name.toUpperCase()}${res.nameEn ? ` (${res.nameEn})` : ''} — Guía Frostborn`,
       `🔖 Prioridad: ${prio.label}`,
       `💡 Resumen: ${res.summary}`,
+      ...(masteryList.length > 0
+        ? [
+            '',
+            `🔥 CRAFTEOS QUE DAN PUNTOS DE MAESTRÍA (Altar Nvl ${altarMultiplier}):`,
+            ...masteryList.map((m) => {
+              const pts = m.item.masteryPoints * altarMultiplier;
+              const ratio = (pts / m.resourceQty).toFixed(1);
+              return `• ${m.item.name} [${RARITY_LABELS_ES[m.item.rarity]}]: ${pts} pts (usa ${m.resourceQty} ${res.name} → ${ratio} pts/un.)`;
+            })
+          ]
+        : []),
       '',
       '🛠️ TODAS SUS UTILIDADES:',
       ...res.uses.map((u) => `• [${USE_TAG_META[u.tag].label}] ${u.title}: ${u.detail}`),
@@ -258,7 +369,7 @@ export const ResourceGuide: React.FC = () => {
       setCopiedId(res.id);
       setTimeout(() => setCopiedId(null), 2500);
     } catch {
-      // Fallback silencioso si el navegador bloquea el portapapeles
+      // Fallback silencioso
     }
   };
 
@@ -267,13 +378,23 @@ export const ResourceGuide: React.FC = () => {
     setSelectedCategory('all');
     setSelectedUseTag('all');
     setSelectedPriority('all');
+    setOnlyMasteryCraftables(false);
   };
 
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
     selectedCategory !== 'all' ||
     selectedUseTag !== 'all' ||
-    selectedPriority !== 'all';
+    selectedPriority !== 'all' ||
+    onlyMasteryCraftables;
+
+  const selectedMasteryCrafts = selectedResource
+    ? masteryCraftsByResource[selectedResource.id] || []
+    : [];
+
+  const filteredModalMasteryCrafts = selectedMasteryCrafts.filter(
+    (m) => modalRarityFilter === 'all' || m.item.rarity === modalRarityFilter
+  );
 
   return (
     <div className="space-y-5">
@@ -286,12 +407,18 @@ export const ResourceGuide: React.FC = () => {
               Enciclopedia de Utilidades de Recursos
             </h2>
             <p className="text-xs sm:text-sm text-nordic-muted mt-0.5">
-              Descubre para qué sirve cada material en Frostborn (crafteos, base, raids, alquimia, mazmorras y Distrito). Puedes buscar por el <strong>nombre del recurso</strong> o por <strong>lo que quieres fabricar</strong> (ej. &ldquo;bomba&rdquo;, &ldquo;vendaje&rdquo;, &ldquo;poción&rdquo;).
+              Toca cualquier recurso para ver <strong>qué armas y armaduras que dan Puntos de Maestría</strong> puedes fabricar con él, además de sus usos en Base, Raids, Alquimia y Distrito.
             </p>
           </div>
-          <span className="self-start md:self-center px-3 py-1.5 rounded-xl bg-nordic-card border border-nordic-gold/40 text-nordic-gold text-xs font-mono font-bold whitespace-nowrap">
-            {RESOURCE_GUIDES.length} Recursos Documentados
-          </span>
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-center">
+            <span className="px-3 py-1.5 rounded-xl bg-nordic-card border border-nordic-gold/40 text-nordic-gold text-xs font-mono font-bold whitespace-nowrap">
+              {RESOURCE_GUIDES.length} Recursos
+            </span>
+            <span className="px-3 py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold whitespace-nowrap flex items-center gap-1.5">
+              <ItemIcon id="mastery_points" fallbackEmoji="🔥" size="sm" />
+              <span>{itemsData.filter((i) => i.craftRecipe).length} Recetas Maestría</span>
+            </span>
+          </div>
         </div>
 
         {/* Accesos rápidos a los recursos más consultados */}
@@ -300,31 +427,39 @@ export const ResourceGuide: React.FC = () => {
             Consultas rápidas populares:
           </span>
           <div className="flex flex-wrap gap-2">
-            {featuredResources.map((res) => (
-              <button
-                key={res.id}
-                onClick={() => setSelectedResource(res)}
-                className="px-2.5 py-1.5 rounded-xl bg-nordic-card hover:bg-nordic-border/70 border border-nordic-border hover:border-nordic-gold/60 text-xs text-nordic-text font-medium flex items-center gap-1.5 transition-all"
-              >
-                <ItemIcon id={res.id} fallbackEmoji={res.icon} name={res.name} size="sm" />
-                <span>{res.name}</span>
-              </button>
-            ))}
+            {featuredResources.map((res) => {
+              const masteryCount = (masteryCraftsByResource[res.id] || []).length;
+              return (
+                <button
+                  key={res.id}
+                  onClick={() => openResourceModal(res)}
+                  className="px-2.5 py-1.5 rounded-xl bg-nordic-card hover:bg-nordic-border/70 border border-nordic-border hover:border-nordic-gold/60 text-xs text-nordic-text font-medium flex items-center gap-1.5 transition-all"
+                >
+                  <ItemIcon id={res.id} fallbackEmoji={res.icon} name={res.name} size="sm" />
+                  <span>{res.name}</span>
+                  {masteryCount > 0 && (
+                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                      {masteryCount}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Buscador y Filtros */}
       <div className="bg-nordic-surface rounded-2xl border border-nordic-border p-4 shadow-md space-y-3.5">
-        {/* Barra de búsqueda + Filtro de Prioridad */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="md:col-span-2 relative">
+        {/* Barra de búsqueda + Toggle Maestría + Filtro de Prioridad */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div className="lg:col-span-6 relative">
             <Search className="w-4 h-4 text-nordic-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar recurso o uso (ej: Cuerda, Cadena, Bomba, Poción, Banco de Trabajo)..."
+              placeholder="Buscar recurso, arma o uso (ej: Cuerda, Cadena, Capa de Aprendiz, Bomba)..."
               aria-label="Buscar recurso o utilidad"
               className="w-full bg-nordic-card border border-nordic-border rounded-xl pl-10 pr-9 py-2.5 text-sm text-nordic-text placeholder:text-nordic-muted/70 focus:outline-none focus:border-nordic-gold transition-colors"
             />
@@ -339,7 +474,21 @@ export const ResourceGuide: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="lg:col-span-3">
+            <button
+              onClick={() => setOnlyMasteryCraftables(!onlyMasteryCraftables)}
+              className={`w-full h-full px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all ${
+                onlyMasteryCraftables
+                  ? 'bg-gradient-to-r from-amber-500 to-nordic-gold text-black border-nordic-gold shadow-md'
+                  : 'bg-amber-950/30 hover:bg-amber-950/50 text-amber-300 border-amber-500/40'
+              }`}
+            >
+              <ItemIcon id="mastery_points" fallbackEmoji="🔥" size="sm" />
+              <span>Craftean Maestría ({totalMasteryResourcesCount})</span>
+            </button>
+          </div>
+
+          <div className="lg:col-span-3 flex items-center gap-2">
             <select
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value as ResourcePriority | 'all')}
@@ -429,7 +578,7 @@ export const ResourceGuide: React.FC = () => {
           {RESOURCE_GUIDES.length} recursos
         </span>
         <span className="hidden sm:inline">
-          Toca cualquier tarjeta para ver todas sus recetas, usos y consejos
+          Toca cualquier tarjeta para ver sus recetas de Puntos de Maestría y utilidades
         </span>
       </div>
 
@@ -451,6 +600,7 @@ export const ResourceGuide: React.FC = () => {
           {filteredResources.map((res) => {
             const prio = PRIORITY_META[res.priority];
             const dist = districtUsageMap[res.id];
+            const masteryMatches = masteryCraftsByResource[res.id] || [];
             const uniqueTags = Array.from(new Set(res.uses.map((u) => u.tag)));
             const inStock = inventory[res.id] || 0;
             const tracksStock = Boolean(KNOWN_MATERIALS[res.id]);
@@ -458,13 +608,13 @@ export const ResourceGuide: React.FC = () => {
             return (
               <div
                 key={res.id}
-                onClick={() => setSelectedResource(res)}
+                onClick={() => openResourceModal(res)}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setSelectedResource(res);
+                    openResourceModal(res);
                   }
                 }}
                 className="group bg-nordic-surface hover:bg-nordic-card/80 rounded-2xl border border-nordic-border hover:border-nordic-gold/60 p-4 cursor-pointer transition-all shadow-sm hover:shadow-lg flex flex-col justify-between gap-3 text-left"
@@ -495,6 +645,24 @@ export const ResourceGuide: React.FC = () => {
                     </span>
                   </div>
 
+                  {/* Badge destacado de Puntos de Maestría si aplica */}
+                  {masteryMatches.length > 0 && (
+                    <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-950/35 border border-amber-500/40 text-[11px]">
+                      <span className="text-amber-200 font-semibold flex items-center gap-1.5 truncate">
+                        <ItemIcon id="mastery_points" fallbackEmoji="🔥" size="sm" />
+                        <span>
+                          {masteryMatches.length}{' '}
+                          {masteryMatches.length === 1
+                            ? 'crafteo de Maestría'
+                            : 'crafteos de Maestría'}
+                        </span>
+                      </span>
+                      <span className="font-mono text-nordic-gold font-bold whitespace-nowrap">
+                        hasta {Math.max(...masteryMatches.map((m) => m.item.masteryPoints))} pts
+                      </span>
+                    </div>
+                  )}
+
                   {/* Resumen */}
                   <p className="text-xs text-nordic-muted line-clamp-2 leading-relaxed">
                     {res.summary}
@@ -517,7 +685,7 @@ export const ResourceGuide: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Footer de tarjeta: Distrito + Stock + Total de usos */}
+                {/* Footer de tarjeta: Distrito + Stock */}
                 <div className="pt-2.5 border-t border-nordic-border/60 flex items-center justify-between gap-2 text-[11px]">
                   <div className="flex items-center gap-2 min-w-0">
                     {dist ? (
@@ -560,7 +728,7 @@ export const ResourceGuide: React.FC = () => {
           onClick={() => setSelectedResource(null)}
         >
           <div
-            className="bg-nordic-surface border-2 border-nordic-gold/60 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative space-y-5 max-h-[90vh] overflow-y-auto"
+            className="bg-nordic-surface border-2 border-nordic-gold/60 rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl relative space-y-5 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Cabecera del Modal */}
@@ -641,6 +809,230 @@ export const ResourceGuide: React.FC = () => {
               </p>
             </div>
 
+            {/* ============================================================= */}
+            {/* SECCIÓN ESTRELLA: CRAFTEOS QUE DAN PUNTOS DE MAESTRÍA          */}
+            {/* ============================================================= */}
+            <div className="rounded-2xl bg-gradient-to-br from-amber-950/30 via-nordic-card/80 to-nordic-surface border border-amber-500/40 p-4 space-y-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-nordic-gold flex items-center gap-2">
+                    <ItemIcon id="mastery_points" fallbackEmoji="🔥" size="sm" />
+                    <span>
+                      Objetos de Puntos de Maestría con {selectedResource.name} (
+                      {selectedMasteryCrafts.length})
+                    </span>
+                  </h4>
+                  <p className="text-[11px] text-nordic-muted mt-0.5">
+                    Armas, armaduras y herramientas crafteables que puedes sacrificar en el Altar de Odín (100% durabilidad).
+                  </p>
+                </div>
+
+                {/* Selector Altar Nvl 1 vs Nvl 2 (x2) */}
+                {selectedMasteryCrafts.length > 0 && (
+                  <div className="flex items-center gap-1 bg-nordic-surface p-1 rounded-xl border border-nordic-border self-start sm:self-center">
+                    <button
+                      onClick={() => setAltarMultiplier(1)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                        altarMultiplier === 1
+                          ? 'bg-nordic-gold text-black'
+                          : 'text-nordic-muted hover:text-nordic-text'
+                      }`}
+                    >
+                      Altar Nvl 1 (×1)
+                    </button>
+                    <button
+                      onClick={() => setAltarMultiplier(2)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                        altarMultiplier === 2
+                          ? 'bg-nordic-gold text-black'
+                          : 'text-nordic-muted hover:text-nordic-text'
+                      }`}
+                    >
+                      Altar Nvl 2 (×2)
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {selectedMasteryCrafts.length === 0 ? (
+                <div className="text-xs text-nordic-muted bg-nordic-surface/60 rounded-xl p-3 border border-nordic-border/60 flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-nordic-muted flex-shrink-0" />
+                  <span>
+                    Este recurso no se usa directamente en recetas de armas/armaduras para donar al Altar de Odín (su valor principal está en Base, Alquimia, Raids, Mazmorras o Distrito).
+                  </span>
+                </div>
+              ) : (
+                <>
+                  {/* Filtro rápido por rareza dentro del modal si hay varias rarezas */}
+                  {new Set(selectedMasteryCrafts.map((m) => m.item.rarity)).size > 1 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        onClick={() => setModalRarityFilter('all')}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                          modalRarityFilter === 'all'
+                            ? 'bg-nordic-gold text-black border-nordic-gold'
+                            : 'bg-nordic-surface text-nordic-muted border-nordic-border hover:text-nordic-text'
+                        }`}
+                      >
+                        Todas ({selectedMasteryCrafts.length})
+                      </button>
+                      {(['common', 'uncommon', 'rare', 'epic'] as Rarity[]).map((rar) => {
+                        const count = selectedMasteryCrafts.filter(
+                          (m) => m.item.rarity === rar
+                        ).length;
+                        if (count === 0) return null;
+                        const active = modalRarityFilter === rar;
+                        return (
+                          <button
+                            key={rar}
+                            onClick={() => setModalRarityFilter(rar)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                              active
+                                ? 'bg-nordic-gold text-black border-nordic-gold'
+                                : 'bg-nordic-surface text-nordic-muted border-nordic-border hover:text-nordic-text'
+                            }`}
+                          >
+                            {RARITY_LABELS_ES[rar]} ({count})
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Lista de recetas de Maestría */}
+                  <div className="space-y-2.5">
+                    {filteredModalMasteryCrafts.map(({ item, resourceQty }) => {
+                      const rarityStyle = RARITY_COLORS[item.rarity] || RARITY_COLORS.common;
+                      const effectivePts = item.masteryPoints * altarMultiplier;
+                      const ptsPerUnit = (effectivePts / resourceQty).toFixed(1);
+                      const inStock = inventory[selectedResource.id] || 0;
+                      const craftableFromStock = Math.floor(inStock / resourceQty);
+
+                      return (
+                        <div
+                          key={item.id}
+                          className={`rounded-xl border p-3.5 space-y-2.5 ${
+                            item.efficiencyRating === 'top'
+                              ? 'bg-nordic-surface/95 border-amber-500/60'
+                              : item.efficiencyRating === 'high'
+                              ? 'bg-nordic-surface/90 border-nordic-border hover:border-nordic-gold/40'
+                              : 'bg-nordic-surface/65 border-nordic-border/70'
+                          }`}
+                        >
+                          {/* Header del ítem crafteable */}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5">
+                              <span className="text-xl p-1.5 rounded-lg bg-nordic-card border border-nordic-border flex items-center justify-center min-w-[36px] min-h-[36px]">
+                                {item.icon || '⚔️'}
+                              </span>
+                              <div>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-bold text-xs sm:text-sm text-nordic-text">
+                                    {item.name}
+                                  </span>
+                                  <span
+                                    className={`text-[10px] px-1.5 py-0.5 rounded font-semibold uppercase ${rarityStyle.badge}`}
+                                  >
+                                    {RARITY_LABELS_ES[item.rarity]}
+                                  </span>
+                                  {item.efficiencyRating === 'top' && (
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50 font-semibold flex items-center gap-0.5">
+                                      <Crown className="w-2.5 h-2.5" /> TOP
+                                    </span>
+                                  )}
+                                  {item.efficiencyRating === 'high' && (
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-semibold flex items-center gap-0.5">
+                                      <Zap className="w-2.5 h-2.5" /> Rentable
+                                    </span>
+                                  )}
+                                  {item.efficiencyRating === 'low' && (
+                                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-red-950/40 text-red-300 border border-red-800/40 font-semibold flex items-center gap-0.5">
+                                      <AlertTriangle className="w-2.5 h-2.5" /> Caro p/ donar
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[11px] text-nordic-muted mt-0.5">
+                                  Pide{' '}
+                                  <strong className="text-nordic-gold font-mono">
+                                    {resourceQty} {selectedResource.name}
+                                  </strong>{' '}
+                                  →{' '}
+                                  <strong className="text-emerald-300 font-mono">
+                                    {ptsPerUnit} pts
+                                  </strong>{' '}
+                                  por cada {selectedResource.name.toLowerCase()}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-1 bg-nordic-card/70 sm:bg-transparent px-2.5 py-1.5 sm:p-0 rounded-lg">
+                              <span className="font-runic font-bold text-base text-nordic-gold flex items-center gap-1">
+                                <ItemIcon id="mastery_points" fallbackEmoji="🔥" size="sm" />
+                                <span>{effectivePts.toLocaleString()} pts</span>
+                              </span>
+                              {craftableFromStock > 0 && (
+                                <span className="text-[10px] text-emerald-400 font-mono">
+                                  Con tu stock: {craftableFromStock} un. ={' '}
+                                  {(craftableFromStock * effectivePts).toLocaleString()} pts
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Receta completa interactiva (tocar otro ingrediente salta a su ficha) */}
+                          {item.craftRecipe && (
+                            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-nordic-border/50">
+                              <span className="text-[10px] uppercase font-semibold text-nordic-muted mr-0.5">
+                                Receta:
+                              </span>
+                              {Object.entries(item.craftRecipe).map(([matId, qty]) => {
+                                const isCurrent = matId === selectedResource.id;
+                                const linkedRes = RESOURCE_BY_ID[matId];
+                                const fallbackMeta = KNOWN_MATERIALS[matId];
+                                const label = linkedRes?.name || fallbackMeta?.name || matId;
+                                const emoji = linkedRes?.icon || fallbackMeta?.icon || '📦';
+
+                                return (
+                                  <button
+                                    key={matId}
+                                    type="button"
+                                    disabled={isCurrent || !linkedRes}
+                                    onClick={() => linkedRes && openResourceModal(linkedRes)}
+                                    title={
+                                      isCurrent
+                                        ? 'Recurso actual'
+                                        : linkedRes
+                                        ? `Ver ficha de ${label}`
+                                        : label
+                                    }
+                                    className={`px-2 py-0.5 rounded-md text-[11px] font-mono border flex items-center gap-1 transition-colors ${
+                                      isCurrent
+                                        ? 'bg-amber-500/20 text-nordic-gold border-amber-500/60 font-bold cursor-default'
+                                        : linkedRes
+                                        ? 'bg-nordic-card text-nordic-text border-nordic-border hover:border-nordic-ice/70 hover:text-nordic-ice cursor-pointer'
+                                        : 'bg-nordic-card text-nordic-muted border-nordic-border cursor-default'
+                                    }`}
+                                  >
+                                    <ItemIcon id={matId} fallbackEmoji={emoji} name={label} size="sm" />
+                                    <span>{label}:</span>
+                                    <strong>{qty}</strong>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {item.notes && (
+                            <p className="text-[11px] text-nordic-muted italic">{item.notes}</p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
+
             {/* Panel LIVE de Distrito & Cofres (si el Distrito lo pide o está en inventario) */}
             {(() => {
               const dist = districtUsageMap[selectedResource.id];
@@ -695,11 +1087,11 @@ export const ResourceGuide: React.FC = () => {
               );
             })()}
 
-            {/* Todas sus Utilidades */}
+            {/* Todas sus Utilidades Generales */}
             <div className="space-y-2.5">
               <h4 className="text-xs font-bold uppercase tracking-wider text-nordic-gold flex items-center gap-1.5">
                 <Hammer className="w-4 h-4" />
-                Todas las Utilidades de {selectedResource.name} ({selectedResource.uses.length})
+                Otras Utilidades de {selectedResource.name} ({selectedResource.uses.length})
               </h4>
               <div className="space-y-2">
                 {selectedResource.uses.map((use, idx) => {
