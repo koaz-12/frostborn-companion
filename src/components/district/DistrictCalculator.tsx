@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useInventoryStore } from '../../stores/useInventoryStore';
 import { calculateDistrictCost, calculateInventoryProgress } from '../../lib/calculations';
 import districtsDataRaw from '../../data/districts.json';
@@ -61,6 +62,21 @@ export const DistrictCalculator: React.FC = () => {
   // Estados locales en formato texto para permitir borrar el número sin bloqueos
   const [currentInputStr, setCurrentInputStr] = useState<string>(String(districtCurrentLevel));
   const [targetInputStr, setTargetInputStr] = useState<string>(String(districtTargetLevel));
+
+  // Bloquear scroll del fondo cuando el modal de Influencia está abierto
+  useEffect(() => {
+    if (!showInfluenceModal) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowInfluenceModal(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [showInfluenceModal]);
 
   // Sincronizar inputs si el estado de Zustand cambia externamente
   useEffect(() => {
@@ -1646,9 +1662,16 @@ export const DistrictCalculator: React.FC = () => {
       )}
 
       {/* MODAL INFORMATIVO: CÓMO CONSEGUIR PUNTOS DE INFLUENCIA */}
-      {showInfluenceModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-nordic-surface border-2 border-nordic-gold/60 rounded-2xl max-w-xl w-full p-6 shadow-2xl relative space-y-4 max-h-[90vh] overflow-y-auto">
+      {showInfluenceModal &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overscroll-contain"
+            onClick={() => setShowInfluenceModal(false)}
+          >
+            <div
+              className="bg-nordic-surface border-2 border-nordic-gold/60 rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl relative space-y-4 max-h-[86vh] overflow-y-auto overscroll-contain"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="flex items-center justify-between pb-3 border-b border-nordic-border">
               <div className="flex items-center gap-2.5">
                 <ItemIcon id="influencePoints" fallbackEmoji="🎖️" name="Puntos de Influencia" size="md" />
@@ -1725,8 +1748,9 @@ export const DistrictCalculator: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 };

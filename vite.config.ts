@@ -12,14 +12,17 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'robots.txt', 'items/*.png'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true
       },
       manifest: {
         name: 'Frostborn Companion',
         short_name: 'FrostbornHub',
         description: 'Calculadoras y Guías para Frostborn: Action RPG',
-        theme_color: '#0a0e17',
-        background_color: '#0a0e17',
+        theme_color: '#070b12',
+        background_color: '#070b12',
         display: 'standalone',
         orientation: 'portrait',
         icons: [
